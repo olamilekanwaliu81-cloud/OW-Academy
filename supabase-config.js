@@ -5,6 +5,6 @@
 // so nothing breaks before you finish setup. See ACADEMY-CMS-SETUP.md.
 // ============================================================================
 window.OW_SUPABASE = {
-  url: "",      // e.g. "https://abcdxyz.supabase.co"   (Project URL)
-  anonKey: "",  // the long "anon public" API key
+  url: "https://fdgeikcotioeflhkwbkl.supabase.co",   // Project URL
+  anonKey: "sb_publishable_hevjsRbDIT-ye6ueAsOP2w_rhiI0zuJ",  // publishable (public) API key
 };
