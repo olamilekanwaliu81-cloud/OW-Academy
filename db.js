@@ -42,6 +42,7 @@
     // ----- Applications -----
     async addApplication(a) { const { error } = await need().from("academy_applications").insert([a]); if (error) throw error; },
     async listApplications() { const { data, error } = await need().from("academy_applications").select("*").order("created_at", { ascending: false }); if (error) throw error; return data || []; },
+    async deleteApplication(id) { const { error } = await need().from("academy_applications").delete().eq("id", id); if (error) throw error; },
 
     // ----- Participants -----
     async listParticipants() { const { data, error } = await need().from("academy_participants").select("*").order("created_at"); if (error) throw error; return data || []; },

@@ -875,3 +875,36 @@ a.divcard__tool:hover{color:var(--navy)}
 .flowstep__n{background:transparent;border:1px solid var(--gold);color:var(--gold)}
 .trigger{border-left:2px solid var(--gold-ed)}
 
+
+/* ---- Password show/hide toggle (admin login) ---- */
+.pwwrap{ position:relative; }
+.pwwrap > input{ width:100%; padding-right:68px; }
+.pwtoggle{
+  position:absolute; top:50%; right:8px; transform:translateY(-50%);
+  background:transparent; border:0; cursor:pointer;
+  font:600 12px/1 var(--sans, 'Inter', sans-serif);
+  letter-spacing:.06em; text-transform:uppercase;
+  color:var(--gold-ed, #A97F3D); padding:6px 8px; border-radius:3px;
+}
+.pwtoggle:hover{ color:var(--ink-ed, #0E1B33); }
+.pwtoggle:focus-visible{ outline:2px solid var(--gold-ed, #A97F3D); outline-offset:2px; }
+
+/* ---- Admin: new submissions panel (applications awaiting approval) ---- */
+#submissionsWrap{ margin-top:22px; }
+.subhead{ display:flex; align-items:baseline; gap:12px; margin:0 0 12px; }
+.subhead h2{ font-family:var(--serif, 'Fraunces', Georgia, serif); font-size:22px; margin:0; color:var(--ink-ed, #0E1B33); }
+.subcount{ font:600 12px/1 var(--sans, 'Inter', sans-serif); text-transform:uppercase; letter-spacing:.06em; color:var(--gold-ed, #A97F3D); }
+.sublist{ display:flex; flex-direction:column; gap:10px; }
+.subcard{ display:flex; gap:16px; justify-content:space-between; align-items:flex-start;
+  border:1px solid var(--line-ed, #E3DBCB); border-left:3px solid var(--gold-ed, #A97F3D); border-radius:3px;
+  background:var(--paper, #FBF8F1); padding:14px 16px; }
+.subcard__name{ font:600 15px/1.2 var(--sans, 'Inter', sans-serif); color:var(--ink-ed, #0E1B33); }
+.subcard__meta{ font-size:13px; color:var(--ink-soft, #33415C); margin-top:3px; }
+.subcard__tags{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.subtag{ font:600 11px/1 var(--sans, 'Inter', sans-serif); text-transform:uppercase; letter-spacing:.04em;
+  color:var(--ink-ed, #0E1B33); background:#efe8d8; border-radius:3px; padding:4px 7px; }
+.subtag--muted{ background:transparent; color:var(--ink-soft, #33415C); border:1px solid var(--line-ed, #E3DBCB); }
+.subcard__why{ font-size:13px; color:var(--ink-soft, #33415C); margin-top:8px; max-width:62ch; }
+.subcard__actions{ display:flex; flex-wrap:wrap; gap:8px; flex:0 0 auto; }
+.rowactions{ display:flex; gap:6px; justify-content:flex-end; align-items:center; }
+@media (max-width:640px){ .subcard{ flex-direction:column; } .subcard__actions{ width:100%; } }

@@ -6,6 +6,9 @@
 // localStorage, it never leaves your machine. Export regularly to back it up.
 const ADMIN_CODE = "";
 const WEEKS = 8;
+// Your public Learning Hub link, sent to approved participants on WhatsApp.
+// Leave blank to use this site's own /hub.html automatically (recommended once deployed).
+const HUB_URL = "";
 // ===============================================================
 
 const KEY = "ow_academy_participants";
@@ -16,6 +19,7 @@ const uid = () => "p_" + Date.now().toString(36) + Math.random().toString(36).sl
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 let DATA = load();
+let APPS = [];  // pending applications (new submissions awaiting approval)
 
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
@@ -109,6 +113,105 @@ async function importApplications() {
   toast(added ? `Imported ${added} new application(s).` : "No new applications to import.");
 }
 
+// ---------- WhatsApp + Learning Hub link ----------
+const hubUrl = () => (HUB_URL || (location.origin + "/hub.html"));
+function waNumber(raw) {
+  let d = String(raw || "").replace(/\D/g, "");
+  if (!d) return "";
+  if (d.startsWith("234")) return d;      // already international
+  if (d.startsWith("0")) return "234" + d.slice(1); // Nigerian local 0803... -> 234803...
+  if (d.length === 10) return "234" + d;  // bare 10-digit -> add country code
+  return d;
+}
+function waApproveLink(p) {
+  const n = waNumber(p && p.whatsapp);
+  if (!n) return "";
+  const first = String((p && p.fullname) || "there").trim().split(/\s+/)[0] || "there";
+  const text =
+    `Hi ${first}, great news — you've been accepted into the OW Digital Publishing Academy!\n\n` +
+    `Here's your Learning Hub (schedule, live sessions & lesson materials):\n${hubUrl()}\n\n` +
+    `Join in and we'll share your cohort start date shortly.\n— OW Publishing House`;
+  return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
+}
+function openWa(p) { const l = waApproveLink(p); if (l) window.open(l, "_blank", "noopener"); else toast("Add a WhatsApp number to message them."); }
+
+// ---------- New submissions (applications awaiting approval) ----------
+function pendingApps() {
+  const emails = new Set(DATA.map((p) => (p.email || "").toLowerCase()).filter(Boolean));
+  return APPS.filter((a) => { const e = (a.email || "").toLowerCase(); return !(e && emails.has(e)); });
+}
+function appWhen(a) {
+  const t = a.created_at || a.submittedAt;
+  if (!t) return "";
+  try { return new Date(t).toLocaleDateString(); } catch (e) { return ""; }
+}
+function renderSubmissions() {
+  const wrap = $("#submissionsWrap");
+  if (!wrap) return;
+  const list = pendingApps();
+  if (!list.length) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+  $("#subCount").textContent = `${list.length} awaiting approval`;
+  $("#subList").innerHTML = list.map((a, i) => {
+    const wa = waNumber(a.whatsapp);
+    return `<div class="subcard">
+      <div class="subcard__main">
+        <div class="subcard__name">${esc(a.fullname) || "<em>Unnamed</em>"}</div>
+        <div class="subcard__meta">${esc(a.email || "")}${a.whatsapp ? " · " + esc(a.whatsapp) : ""}${a.location ? " · " + esc(a.location) : ""}</div>
+        <div class="subcard__tags">${a.track ? `<span class="subtag">${esc(a.track)}</span>` : ""}${a.status ? `<span class="subtag">${esc(a.status)}</span>` : ""}${appWhen(a) ? `<span class="subtag subtag--muted">${appWhen(a)}</span>` : ""}</div>
+        ${a.motivation ? `<div class="subcard__why">${esc(a.motivation)}</div>` : ""}
+      </div>
+      <div class="subcard__actions">
+        <button class="btn btn--gold btn--sm approveApp" data-i="${i}">Approve</button>
+        ${wa ? `<button class="btn btn--ghost-dark btn--sm waApp" data-i="${i}">WhatsApp</button>` : ""}
+        <button class="btn btn--ghost btn--sm dismissApp" data-i="${i}">Dismiss</button>
+      </div>
+    </div>`;
+  }).join("");
+  const host = $("#subList");
+  $$(".approveApp", host).forEach((b) => b.addEventListener("click", () => approveApp(list[+b.dataset.i])));
+  $$(".waApp", host).forEach((b) => b.addEventListener("click", () => openWa(list[+b.dataset.i])));
+  $$(".dismissApp", host).forEach((b) => b.addEventListener("click", () => dismissApp(list[+b.dataset.i])));
+}
+function persistAppsLocal() { if (!dbReady()) { try { localStorage.setItem(APP_KEY, JSON.stringify(APPS)); } catch (e) {} } }
+async function approveApp(a) {
+  if (!a) return;
+  const rec = normalise({
+    fullname: a.fullname, email: a.email, whatsapp: a.whatsapp, location: a.location,
+    track: a.track, status: "Enrolled",
+    notes: a.motivation ? ("Applied: " + a.motivation) : "",
+    createdAt: a.created_at || a.submittedAt, source: "registration",
+  });
+  try { await persistUpsert(rec); }
+  catch (e) { toast("Approve failed: " + e.message); return; }
+  try { if (dbReady() && a.id) await OWDB.deleteApplication(a.id); } catch (e) { /* non-fatal */ }
+  APPS = APPS.filter((x) => x !== a);
+  persistAppsLocal();
+  render();
+  toast(((rec.fullname || "Participant").split(" ")[0]) + " approved & enrolled.");
+  openWa(a);
+}
+async function dismissApp(a) {
+  if (!a) return;
+  if (!confirm(`Remove ${a.fullname || "this submission"} from the list? This does not notify them.`)) return;
+  try { if (dbReady() && a.id) await OWDB.deleteApplication(a.id); }
+  catch (e) { toast("Could not remove: " + e.message); return; }
+  APPS = APPS.filter((x) => x !== a);
+  persistAppsLocal();
+  render();
+  toast("Submission removed.");
+}
+async function approveParticipant(id) {
+  const p = DATA.find((x) => x.id === id);
+  if (!p) return;
+  p.status = "Enrolled";
+  try { await persistUpsert(p); }
+  catch (e) { toast("Approve failed: " + e.message); return; }
+  render();
+  toast(((p.fullname || "Participant").split(" ")[0]) + " enrolled.");
+  openWa(p);
+}
+
 // ---------- Rendering ----------
 function suggestReadiness(p) {
   const a = count(p.attendance), s = count(p.assignments);
@@ -167,15 +270,21 @@ function renderTable() {
       <td><div class="bar"><span style="width:${(count(p.attendance) / WEEKS) * 100}%"></span></div><small>${count(p.attendance)}/${WEEKS}</small></td>
       <td><div class="bar"><span style="width:${(count(p.assignments) / WEEKS) * 100}%"></span></div><small>${count(p.assignments)}/${WEEKS}</small></td>
       <td><span class="pill pill--${readinessClass(p.readiness)}">${esc(p.readiness)}</span></td>
-      <td><button class="btn btn--ghost-dark btn--xs editRow">Edit</button></td>
+      <td class="rowactions">
+        ${p.status === "Applied" ? `<button class="btn btn--gold btn--xs approveRow">Approve</button>` : ``}
+        ${waNumber(p.whatsapp) ? `<button class="btn btn--ghost-dark btn--xs waRow" title="Message on WhatsApp">WhatsApp</button>` : ``}
+        <button class="btn btn--ghost-dark btn--xs editRow">Edit</button>
+      </td>
     </tr>`).join("");
   $$(".editRow", tbody).forEach((b) => b.addEventListener("click", (e) => openDrawer(e.target.closest("tr").dataset.id)));
+  $$(".approveRow", tbody).forEach((b) => b.addEventListener("click", (e) => approveParticipant(e.target.closest("tr").dataset.id)));
+  $$(".waRow", tbody).forEach((b) => b.addEventListener("click", (e) => openWa(DATA.find((x) => x.id === e.target.closest("tr").dataset.id))));
   $("#emptyState").hidden = DATA.length !== 0;
   $("#ptable").hidden = DATA.length === 0;
   $("#countNote").textContent = DATA.length ? `Showing ${rows.length} of ${DATA.length} participant(s).` : "";
 }
 
-function render() { renderStats(); renderFilters(); renderTable(); }
+function render() { renderStats(); renderFilters(); renderTable(); renderSubmissions(); }
 
 // ---------- Drawer / editor ----------
 let editingId = null;
@@ -334,8 +443,12 @@ async function boot() {
   if (dbReady()) {
     try { DATA = (await OWDB.listParticipants()).map(dbToLocal); }
     catch (e) { toast("Could not load from database: " + e.message); DATA = []; }
+    try { APPS = await OWDB.listApplications(); } catch (e) { APPS = []; }
+    // In live mode submissions appear automatically — hide the manual import button.
+    const imp = $("#importAppsBtn"); if (imp) imp.hidden = true;
   } else {
     DATA = load();
+    try { APPS = JSON.parse(localStorage.getItem(APP_KEY) || "[]"); } catch (e) { APPS = []; }
   }
   render();
   $("#addBtnTop").addEventListener("click", () => openDrawer(null));
@@ -389,5 +502,20 @@ async function boot() {
     if ($("#adminGateInput").value.trim() === ADMIN_CODE) {
       sessionStorage.setItem("ow_admin_unlocked", "1"); openUp(); boot();
     } else { $("#adminGateErr").textContent = "That code isn't right."; $("#adminGateErr").hidden = false; }
+  });
+})();
+
+// ---------- Show / hide password toggle on the login gate ----------
+(function () {
+  const input = document.getElementById("adminGateInput");
+  const btn = document.getElementById("pwToggle");
+  if (!input || !btn) return;
+  btn.addEventListener("click", () => {
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.textContent = show ? "Hide" : "Show";
+    btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    btn.setAttribute("aria-pressed", String(show));
+    input.focus();
   });
 })();

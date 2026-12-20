@@ -22,7 +22,10 @@
       <h1>Admin access</h1>
       <p>Sign in to open participant management.</p>
       <div id="adminEmailWrap" hidden><input type="email" id="adminEmail" placeholder="Admin email" autocomplete="username" style="margin-bottom:10px" /></div>
-      <input type="password" id="adminGateInput" placeholder="Password or admin code" autocomplete="current-password" />
+      <div class="pwwrap">
+        <input type="password" id="adminGateInput" placeholder="Password or admin code" autocomplete="current-password" />
+        <button type="button" id="pwToggle" class="pwtoggle" aria-label="Show password" aria-pressed="false">Show</button>
+      </div>
       <button type="submit" class="btn btn--gold btn--block">Enter</button>
       <p class="gate__err" id="adminGateErr" hidden>That code isn't right.</p>
       <a class="gate__back" href="index.html">← Back to the main site</a>
@@ -54,7 +57,7 @@
     <div class="container">
       <p class="eyebrow eyebrow--gold">PARTICIPANT MANAGEMENT</p>
       <h1 class="adminhead__title">Your central participant record</h1>
-      <p class="adminhead__sub">Registrations, cohorts, attendance, assignments, skills and project readiness, in one place. Data is saved in this browser only; export regularly to back it up.</p>
+      <p class="adminhead__sub">Registrations flow in from the application form. Approve a submission to enrol them and send their Learning Hub link. Everything is stored securely in your Academy database.</p>
       <div class="stats" id="stats"><!-- rendered by admin.js --></div>
     </div>
   </section>
@@ -85,6 +88,15 @@
     </div>
   </section>
 
+  <!-- NEW SUBMISSIONS (applications awaiting approval) -->
+  <section class="container" id="submissionsWrap" hidden>
+    <div class="subhead">
+      <h2>New submissions</h2>
+      <span class="subcount" id="subCount"></span>
+    </div>
+    <div class="sublist" id="subList"><!-- rendered by admin.js --></div>
+  </section>
+
   <!-- TABLE -->
   <section class="container admin-tablewrap">
     <table class="ptable" id="ptable">
@@ -97,8 +109,8 @@
       <tbody id="ptbody"><!-- rendered by admin.js --></tbody>
     </table>
     <p class="ptable__empty" id="emptyState" hidden>
-      No participants yet. Click <strong>Import applications</strong> to pull in sign-ups from the
-      registration page, or <strong>+ Add participant</strong> to create one.
+      No enrolled participants yet. New sign-ups appear under <strong>New submissions</strong> above —
+      approve one to add them here, or <strong>+ Add participant</strong> to create one manually.
     </p>
   </section>
 
