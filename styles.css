@@ -651,3 +651,227 @@ a.divcard__tool:hover{color:var(--navy)}
   .section__head{margin-bottom:40px}
   .track{padding:34px 28px}
 }
+
+/* =======================================================================
+   EDITORIAL REDESIGN — "Direction A: Editorial Ivory"
+   Appended last; takes precedence. Serif display type, hairline rules,
+   antique-gold accent, generous whitespace, no emoji tiles.
+   ======================================================================= */
+:root{
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --ink-ed:#0E1B33;      /* deep navy ink */
+  --ink-soft:#33415C;
+  --gold-ed:#A97F3D;     /* antique gold */
+  --ivory:#F6F1E7;
+  --paper:#FBF8F1;
+  --line-ed:#E3DBCB;
+}
+
+/* ---- Typography ---- */
+.hero__title,.section__title,.band__title,.final__title,.track__title,
+.reg__title,.hubhead__title,.adminhead__title,.success__card h2,
+.formcard h3,.formcard__title,.gate__card h1{
+  font-family:var(--serif);font-weight:500;letter-spacing:-.005em;
+}
+.hero__title em,.section__title em,.band__title em{font-style:italic;color:var(--gold-ed)}
+.final__title em,.section--dark .section__title em{font-style:italic;color:var(--gold)}
+.brand__name{font-family:var(--serif);font-weight:600;letter-spacing:.01em}
+
+/* ---- Eyebrow: uppercase, letter-spaced, with a small centred rule ---- */
+.eyebrow--dots{color:var(--gold-ed);text-transform:uppercase;letter-spacing:.22em;
+  font-size:12px;font-weight:600;gap:0}
+.eyebrow--dots::before,
+.section--dark .eyebrow--dots::before,
+.final .eyebrow--dots::before{display:none}
+.section__head .eyebrow--dots{display:inline-block}
+.section__head .eyebrow--dots::after{content:"";display:block;width:44px;height:1px;
+  background:var(--gold-ed);margin:14px auto 0}
+.section--dark .section__head .eyebrow--dots::after,
+.final .eyebrow--dots::after{background:var(--gold)}
+
+/* ---- Buttons: squared, refined ---- */
+.btn{border-radius:3px;letter-spacing:.04em;text-transform:none}
+.btn--gold{background:var(--gold-ed);color:#fff;box-shadow:none}
+.btn--gold:hover{background:#946c31;transform:translateY(-1px);box-shadow:0 10px 24px rgba(169,127,61,.28)}
+.btn--ghost-dark{border-color:var(--ink-ed);color:var(--ink-ed)}
+.btn--ghost-dark:hover{background:var(--ink-ed);color:var(--ivory)}
+
+/* ---- Nav: ivory with ink text + hairline ---- */
+.nav{background:var(--ivory);border-bottom:1px solid var(--line-ed)}
+.brand{color:var(--ink-ed)}
+.nav__links a{color:var(--ink-soft)}
+.nav__links a:hover{color:var(--ink-ed)}
+.nav__toggle span{background:var(--ink-ed)}
+@media (max-width:1024px){
+  .nav.open .nav__links{background:var(--ivory);border-bottom:1px solid var(--line-ed)}
+}
+
+/* ---- Hero: editorial ivory ---- */
+.hero{background:var(--ivory);color:var(--ink-ed)}
+.hero__glow{display:none}
+.hero__title{color:var(--ink-ed);font-size:clamp(42px,5vw,72px);line-height:1.03;letter-spacing:-.01em}
+.hero__sub{color:var(--ink-soft)}
+.hero__proof{color:var(--ink-soft)}
+.hero__stars{color:var(--gold-ed)}
+.floatcard,.floatchip{display:none}
+.hero__visual::before{content:"";position:absolute;inset:16px -16px -16px 16px;
+  border:1px solid var(--gold-ed);border-radius:3px;background:none;width:auto;height:auto;z-index:0}
+.herophoto{position:relative;z-index:1;border-radius:3px;box-shadow:0 20px 50px rgba(14,27,51,.16)}
+.hero__visual::after{content:"Eight weeks. One real publishing project.";position:absolute;z-index:2;
+  left:-16px;bottom:-16px;max-width:210px;background:var(--ink-ed);color:var(--ivory);
+  font-family:var(--serif);font-size:14px;line-height:1.3;padding:13px 17px;border-radius:3px}
+
+/* ---- Stat band: ivory strip, serif numerals, hairlines ---- */
+.statband{background:var(--ivory);border-top:1px solid var(--line-ed);border-bottom:1px solid var(--line-ed)}
+.statband__inner{padding:0}
+.statband__item{padding:32px 24px;gap:10px;border-right:1px solid var(--line-ed)}
+.statband__item:last-child{border-right:none}
+.statband__item::after{display:none}
+.statband__n{font-family:var(--serif);font-weight:500;color:var(--ink-ed)}
+.statband__l{color:var(--ink-soft)}
+@media (max-width:980px){.statband__item:nth-child(2n){border-right:none}}
+
+/* ---- Section intros ---- */
+.section__title{font-size:clamp(28px,3.6vw,46px);line-height:1.08}
+.section__lead{color:var(--ink-soft)}
+.section--cream{background:var(--paper)}
+
+/* ---- Cards: flat, hairline, serif heads, gold rule accent ---- */
+.card{background:var(--paper);border:1px solid var(--line-ed);border-radius:4px;
+  box-shadow:none;padding:38px 30px 32px;position:relative}
+.card:hover{transform:none;box-shadow:0 14px 34px rgba(14,27,51,.08);border-color:rgba(169,127,61,.45)}
+.card__icon{display:none}
+.card::before{content:"";position:absolute;left:30px;top:30px;width:28px;height:1px;background:var(--gold-ed)}
+.card h3{font-family:var(--serif);font-weight:600;font-size:21px;margin-top:4px}
+.card p{color:var(--ink-soft)}
+
+/* ---- Tracks ---- */
+.track{background:var(--paper);border:1px solid var(--line-ed);border-radius:4px;box-shadow:none}
+.track:first-child{border-color:rgba(169,127,61,.5);box-shadow:none}
+.track:hover{transform:none;box-shadow:0 16px 40px rgba(14,27,51,.08)}
+.track__badge{background:transparent;color:var(--gold-ed);border:1px solid var(--gold-ed);
+  border-radius:2px;letter-spacing:.16em;font-weight:600}
+.track__title{font-weight:600}
+.track__desc{color:var(--ink-soft)}
+
+/* ---- Steps ---- */
+.steps .step{background:var(--paper);border:1px solid var(--line-ed);border-radius:4px;box-shadow:none}
+.step:hover{transform:none;box-shadow:0 14px 34px rgba(14,27,51,.08)}
+.step__num{background:transparent;color:var(--gold-ed);border:1px solid var(--gold-ed);
+  box-shadow:none;font-family:var(--serif);font-weight:600;width:46px;height:46px}
+.step h3{font-family:var(--serif);font-weight:600}
+.step p{color:var(--ink-soft)}
+
+/* ---- 8-week dark section: serif numerals, squared cards ---- */
+.section--dark .section__title{font-family:var(--serif);font-weight:500}
+.week{background:#0f2a54;border:1px solid rgba(255,255,255,.1);border-radius:4px}
+.week:hover{transform:none;border-color:rgba(200,162,75,.5)}
+.week__num{background:transparent;border:none;color:var(--gold);font-family:var(--serif);
+  font-weight:500;font-size:32px;width:auto;height:auto;padding:0;margin-bottom:8px;display:block}
+.showcase__media{border-radius:4px}
+.showcase__tag{border-radius:2px}
+
+/* ---- Free band: editorial ivory ---- */
+.band{background:var(--ivory);color:var(--ink-ed);border-top:1px solid var(--line-ed);border-bottom:1px solid var(--line-ed)}
+.band::before{display:none}
+.band__title{color:var(--ink-ed)}
+.band__sub{color:var(--ink-soft)}
+
+/* ---- Pathway ---- */
+.pathway{background:#fff;border:1px solid var(--line-ed);border-radius:6px;box-shadow:none}
+.pathway__lead{color:var(--ink-soft)}
+.pathway__note{background:var(--paper);border-left:2px solid var(--gold-ed);border-radius:0}
+.pathway__note strong{color:var(--ink-ed)}
+.pathway__list{background:var(--ink-ed);border-radius:4px}
+
+/* ---- Testimonials: quiet, serif italic ---- */
+.testimonial{background:#fff;border:1px solid var(--line-ed);border-radius:4px;box-shadow:none}
+.testimonial::before{display:none}
+.testimonial blockquote{font-family:var(--serif);font-style:italic;font-weight:500;
+  font-size:17px;line-height:1.5;color:var(--ink-ed)}
+.testimonial__tag{border-radius:2px;border-color:var(--gold-ed);color:var(--gold-ed)}
+.avatar{background:var(--ink-ed)}
+
+/* ---- FAQ: hairline list ---- */
+.faq{gap:0}
+.faq__item{background:transparent;border:none;border-bottom:1px solid var(--line-ed);
+  border-radius:0;padding:6px 0}
+.faq__item[open]{box-shadow:none;border-color:var(--line-ed)}
+.faq__item summary{font-weight:600;font-size:17px;color:var(--ink-ed)}
+.faq__item summary::after{color:var(--gold-ed)}
+.faq__item p{color:var(--ink-soft)}
+
+/* ---- Final CTA (kept dark as the closing note) ---- */
+.final::before{display:none}
+.formcard h3{font-weight:600}
+.formcard--cta{border-radius:6px}
+
+/* ---- Registration page ---- */
+.reg{background:var(--ivory)}
+.reg__points li::before{background:var(--gold-ed)}
+.reg__next{border-radius:6px}
+.formcard--lg{border-radius:6px}
+
+@media (max-width:720px){
+  .hero__title{font-size:clamp(36px,9vw,48px)}
+  .hero__visual::after{left:-8px;bottom:-8px}
+}
+
+/* =======================================================================
+   EDITORIAL — forms + inner pages (register, hub, admin, content, ops)
+   ======================================================================= */
+/* Form fields: squared, hairline, gold focus */
+.formcard,.formcard--lg,.formcard--cta,.reg__next{border:1px solid var(--line-ed)}
+.formcard input,.formcard select,.formcard textarea,
+.toolbar__search input,.toolbar__filters select,
+.cms-week__grid input,.gate__card input,
+.drawer__body input,.drawer__body select,.drawer__body textarea{
+  background:#fff;border:1px solid var(--line-ed);border-radius:3px}
+.formcard input:focus,.formcard select:focus,.formcard textarea:focus,
+.toolbar__search input:focus,.toolbar__filters select:focus,
+.cms-week__grid input:focus,.gate__card input:focus{
+  border-color:var(--gold-ed);box-shadow:0 0 0 3px rgba(169,127,61,.14)}
+.formcard label,.drawer__body label{color:var(--ink-soft)}
+.reg__next-label,.matcard__week,.flowstep__tool,.divcard__tool,.quick__cta{color:var(--gold-ed)}
+.steps-vert__num{background:var(--ink-ed);color:var(--ivory)}
+.success__card{border:1px solid var(--line-ed);border-radius:6px}
+
+/* Dark page mastheads: serif, ink */
+.hubhead,.adminhead{background:var(--ink-ed)}
+.hubhead__title,.adminhead__title{font-family:var(--serif);font-weight:500}
+
+/* Hub: quick cards, schedule, materials */
+.quick{background:var(--paper);border:1px solid var(--line-ed);border-radius:4px;box-shadow:none}
+.quick:hover{transform:none;box-shadow:0 14px 34px rgba(14,27,51,.08)}
+.quick__icon,.divcard__icon{display:none}
+.quick h3,.matcard__module,.srow__module,.cms-week__badge,.divcard h3,.drawer__head h2,
+.cms-block__head h2,.success__card h2{font-family:var(--serif);font-weight:600}
+.quick p,.divcard__purpose{color:var(--ink-soft)}
+.srow,.matcard,.cms-week,.trigger{border:1px solid var(--line-ed);border-radius:4px;box-shadow:none}
+.srow__week{color:var(--ink-ed);font-family:var(--serif);font-weight:500}
+.matlink{border-radius:3px;border-color:var(--line-ed)}
+.pill{border-radius:3px}
+.pill--muted{background:var(--paper);border-color:var(--line-ed)}
+
+/* Admin: stats, table, pickers, toast */
+.stat{border-radius:4px}
+.ptable{border:1px solid var(--line-ed);border-radius:4px}
+.ptable th{background:var(--paper);color:var(--ink-soft)}
+.rp{border-radius:3px;border-color:var(--line-ed)}
+.rp.is-on{background:var(--ink-ed);border-color:var(--ink-ed)}
+.toast{background:var(--ink-ed);border-radius:4px}
+
+/* Ops: org chart, division cards, flow, triggers */
+.ops-tool{border-radius:4px}
+.orgnode{border-radius:4px}
+.orgnode--parent{background:var(--ink-ed)}
+.orgnode--academy{background:var(--gold-ed);color:#fff}
+.orgnode--academy span{color:rgba(255,255,255,.8)}
+.orgdiv{border:1px solid var(--line-ed);border-radius:3px;box-shadow:none}
+.divcard{border:1px solid var(--line-ed);border-radius:4px;box-shadow:none}
+.divcard:hover{transform:none;box-shadow:0 14px 34px rgba(14,27,51,.08)}
+.divcard--parent{background:var(--ink-ed)}
+.flowstep{border-radius:4px}
+.flowstep__n{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.trigger{border-left:2px solid var(--gold-ed)}
+
