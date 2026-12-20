@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apply Free | Book Publishing Course | OW Digital Publishing Academy</title>
+  <meta name="description" content="Apply free to the OW Digital Publishing Academy. Learn book publishing, cover design, ISBN and Amazon KDP plus digital skills, then get matched with paying clients. Open to Nigeria and worldwide." />
+  <meta name="keywords" content="apply book publishing course, free publishing training, register publishing academy, learn self publishing, KDP course Nigeria, digital skills course" />
+  <meta name="author" content="OW Publishing House" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#0B1E3B" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="favicon.svg" />
+  <link rel="canonical" href="https://your-domain.com/register.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="OW Digital Publishing Academy" />
+  <meta property="og:title" content="Apply Free | Book Publishing Course | OW Digital Publishing Academy" />
+  <meta property="og:description" content="Apply free to learn book publishing and digital skills, then get matched with real paying clients." />
+  <meta property="og:url" content="https://your-domain.com/register.html" />
+  <meta property="og:image" content="https://your-domain.com/assets/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://your-domain.com/assets/og-image.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="nav" id="top">
+    <div class="container nav__inner">
+      <a class="brand" href="index.html" aria-label="OW Publishing House">
+        <img class="brand__mark" src="Logo/OW_Logo_Monogram_Simple.png" alt="OW Publishing House logo" />
+        <span class="brand__name">OW Publishing House</span>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="index.html#why">Why Us</a>
+        <a href="index.html#curriculum">Curriculum</a>
+        <a href="index.html#program-weeks">8-Week Plan</a>
+        <a href="index.html#how">How It Works</a>
+        <a href="index.html#faq">FAQ</a>
+      </nav>
+      <a href="#form" class="btn btn--gold nav__cta">Apply Now</a>
+      <button class="nav__toggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- REGISTRATION -->
+  <section class="reg">
+    <div class="container">
+      <a class="reg__back" href="index.html">← Back to home</a>
+      <div class="reg__grid">
+
+        <!-- Aside: reassurance + what happens next -->
+        <aside class="reg__aside" data-reveal>
+          <p class="eyebrow eyebrow--dots">Registration</p>
+          <h1 class="reg__title">Apply to join the Academy</h1>
+          <p class="reg__sub">It's free to apply and free to learn. Fill in the form and we'll be in touch on WhatsApp with your cohort details.</p>
+
+          <ul class="reg__points">
+            <li>Free to join, revenue-share only once you earn</li>
+            <li>No experience or degree required</li>
+            <li>100% online, open to Nigeria &amp; worldwide</li>
+          </ul>
+
+          <div class="reg__next">
+            <p class="reg__next-label">What happens next</p>
+            <ol class="steps-vert">
+              <li><span class="steps-vert__num">1</span><div><strong>You apply</strong><small>Takes about two minutes.</small></div></li>
+              <li><span class="steps-vert__num">2</span><div><strong>We review &amp; reach out</strong><small>We message you on WhatsApp with your cohort and start date.</small></div></li>
+              <li><span class="steps-vert__num">3</span><div><strong>You join &amp; start learning</strong><small>Join the community and attend your first live session.</small></div></li>
+            </ol>
+          </div>
+        </aside>
+
+        <!-- Form card -->
+        <div class="reg__formwrap" id="form">
+          <div class="formcard formcard--lg">
+            <h2 class="formcard__title">Application form</h2>
+            <p class="formcard__hint">Fields marked <span class="req">*</span> are required.</p>
+
+            <!-- Set action to your Formspree/Getform endpoint to receive submissions by email.
+                 You can also receive applications on WhatsApp with no backend, see register.js config. -->
+            <form id="regForm" action="#" method="post" novalidate>
+              <div class="fieldrow">
+                <label>Full name <span class="req">*</span>
+                  <input type="text" name="fullname" autocomplete="name" placeholder="Your full name" required />
+                </label>
+              </div>
+
+              <div class="fieldrow fieldrow--2">
+                <label>Email address <span class="req">*</span>
+                  <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required />
+                </label>
+                <label>WhatsApp number <span class="req">*</span>
+                  <input type="tel" name="whatsapp" autocomplete="tel" placeholder="+234 000 000 0000" required />
+                </label>
+              </div>
+
+              <div class="fieldrow fieldrow--2">
+                <label>City &amp; country <span class="req">*</span>
+                  <input type="text" name="location" placeholder="e.g. Lagos, Nigeria" required />
+                </label>
+                <label>Current status <span class="req">*</span>
+                  <select name="status" required>
+                    <option value="" disabled selected>Select one</option>
+                    <option>Student</option>
+                    <option>Graduate</option>
+                    <option>Working / Employed</option>
+                    <option>Self-employed / Freelancer</option>
+                    <option>Other</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="fieldrow fieldrow--2">
+                <label>Which track interests you most? <span class="req">*</span>
+                  <select name="track" required>
+                    <option value="" disabled selected>Select one</option>
+                    <option>Book Publishing (flagship)</option>
+                    <option>Digital Skills</option>
+                    <option>Both</option>
+                    <option>Not sure yet</option>
+                  </select>
+                </label>
+                <label>Preferred start
+                  <select name="cohort">
+                    <option value="" disabled selected>Select a cohort</option>
+                    <option>Next available cohort</option>
+                    <option>In 1 to 2 months</option>
+                    <option>Just exploring for now</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="fieldrow">
+                <label>Why do you want to join? <span class="req">*</span>
+                  <textarea name="motivation" rows="4" placeholder="Tell us in a sentence or two what you want to achieve." required></textarea>
+                </label>
+              </div>
+
+              <div class="fieldrow">
+                <label>How did you hear about us?
+                  <select name="referral">
+                    <option value="" disabled selected>Select one (optional)</option>
+                    <option>Instagram</option>
+                    <option>Facebook</option>
+                    <option>WhatsApp</option>
+                    <option>X (Twitter)</option>
+                    <option>A friend</option>
+                    <option>Other</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="switch">
+                <input type="checkbox" name="consent" required />
+                <span>I agree to be contacted by OW Publishing House on WhatsApp and email about my application. <span class="req">*</span></span>
+              </label>
+
+              <button type="submit" class="btn btn--gold btn--block reg__submit">Submit application</button>
+              <p class="form__err" role="alert" hidden></p>
+            </form>
+          </div>
+        </div>
+
+        <!-- Success state (shown after submit) -->
+        <div class="reg__success" id="success" hidden>
+          <div class="success__card" data-reveal>
+            <div class="success__check" aria-hidden="true">✓</div>
+            <h2>Application received!</h2>
+            <p class="success__lead">Thank you, <span id="successName">there</span>. Your application is in. Here's what happens next:</p>
+            <ol class="steps-vert steps-vert--success">
+              <li><span class="steps-vert__num">1</span><div><strong>We review your application</strong><small>Usually within a few days.</small></div></li>
+              <li><span class="steps-vert__num">2</span><div><strong>We message you on WhatsApp</strong><small>With your cohort and start date.</small></div></li>
+              <li><span class="steps-vert__num">3</span><div><strong>You join &amp; start learning</strong><small>Join the community and attend your first live session.</small></div></li>
+            </ol>
+            <div class="success__actions">
+              <a id="waCommunity" class="btn btn--gold" href="#" target="_blank" rel="noopener" hidden>Join the WhatsApp community</a>
+              <a class="btn btn--ghost btn--ghost-dark" href="index.html">Back to home</a>
+            </div>
+            <p class="success__note" id="waSendNote" hidden>
+              To make sure we get it instantly, you can also
+              <a id="waSend" href="#" target="_blank" rel="noopener">send your application to us on WhatsApp</a>.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a class="brand" href="index.html">
+          <img class="brand__mark" src="Logo/OW_Logo_Monogram_Simple.png" alt="OW Publishing House logo" />
+          <span class="brand__name">OW Publishing House</span>
+        </a>
+        <p>Empowering the next generation of digital publishing professionals through accessible, hands-on training.</p>
+      </div>
+      <div class="footer__cols">
+        <div>
+          <h4>PROGRAM</h4>
+          <a href="index.html#curriculum">Curriculum</a>
+          <a href="index.html#program-weeks">8-Week Plan</a>
+          <a href="index.html#how">How It Works</a>
+          <a href="index.html#faq">FAQ</a>
+        </div>
+        <div>
+          <h4>COMPANY</h4>
+          <a href="index.html">About Us</a>
+          <a href="index.html#pathway">Pathway</a>
+          <a href="hub.html">Learning Hub</a>
+        </div>
+        <div>
+          <h4>LEGAL</h4>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__legal">
+      <p>© 2026 OW Publishing House. All rights reserved. Earnings are not guaranteed and depend on skills, effort and client opportunities.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="db.js"></script>
+  <script src="register.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content CMS, OW Digital Publishing Academy</title>
+  <meta name="theme-color" content="#0B1E3B" />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="nav" id="top">
+    <div class="container nav__inner">
+      <a class="brand" href="index.html" aria-label="OW Publishing House">
+        <img class="brand__mark" src="Logo/OW_Logo_Monogram_Simple.png" alt="OW Publishing House logo" />
+        <span class="brand__name">OW Academy · Content</span>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="admin.html">Participants</a>
+        <a href="ops.html">Operations</a>
+        <a href="hub.html">Learning Hub</a>
+      </nav>
+      <button class="btn btn--ghost-dark btn--sm nav__cta" id="logoutBtn" hidden>Log out</button>
+      <button class="nav__toggle" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <section class="adminhead">
+    <div class="container">
+      <p class="eyebrow eyebrow--gold">CONTENT CMS</p>
+      <h1 class="adminhead__title">Manage your schedule &amp; lesson materials</h1>
+      <p class="adminhead__sub">Paste your weekly Zoom links, video-lesson links (YouTube/Vimeo/Drive), resources and assignment links here. The Learning Hub updates live, no code.</p>
+    </div>
+  </section>
+
+  <div class="container cms-wrap">
+
+    <!-- Not configured notice -->
+    <div class="cms-notice" id="notConfigured" hidden>
+      <h2>Connect Supabase first</h2>
+      <p>This editor needs your Supabase backend. Open <code>supabase-config.js</code> and paste your
+         Project URL and anon key, then reload. Full steps are in <strong>ACADEMY-CMS-SETUP.md</strong>.</p>
+      <a class="btn btn--gold btn--sm" href="hub.html">Back to the Learning Hub</a>
+    </div>
+
+    <!-- Login -->
+    <div class="cms-login" id="loginCard" hidden>
+      <form class="formcard formcard--lg" id="loginForm" style="max-width:420px;margin:0 auto">
+        <h2 class="formcard__title">Admin login</h2>
+        <p class="formcard__hint">Sign in with the admin account you created in Supabase.</p>
+        <div class="fieldrow"><label>Email<input type="email" name="email" required /></label></div>
+        <div class="fieldrow"><label>Password<input type="password" name="password" required /></label></div>
+        <button type="submit" class="btn btn--gold btn--block">Log in</button>
+        <p class="form__err" id="loginErr" hidden></p>
+      </form>
+    </div>
+
+    <!-- Editor -->
+    <div class="cms-editor" id="editor" hidden>
+
+      <!-- Settings -->
+      <section class="cms-block">
+        <div class="cms-block__head"><h2>Community &amp; defaults</h2><button class="btn btn--gold btn--sm" id="saveSettings">Save settings</button></div>
+        <div class="formcard">
+          <div class="fieldrow"><label>WhatsApp community invite link<input id="s_whatsapp_community" placeholder="https://chat.whatsapp.com/…" /></label></div>
+          <div class="fieldrow fieldrow--2">
+            <label>Instructor WhatsApp (digits only)<input id="s_instructor_whatsapp" placeholder="2348012345678" /></label>
+            <label>Default meeting link (optional recurring room)<input id="s_default_meeting_url" placeholder="https://meet.google.com/…" /></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Weeks -->
+      <section class="cms-block">
+        <div class="cms-block__head"><h2>8-week schedule &amp; materials</h2><button class="btn btn--gold btn--sm" id="saveAllWeeks">Save all weeks</button></div>
+        <div id="weeksEditor"><!-- rendered by content.js --></div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="db.js"></script>
+  <script src="content.js"></script>
+</body>
+</html>

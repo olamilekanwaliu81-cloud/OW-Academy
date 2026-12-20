@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Hub, OW Digital Publishing Academy</title>
+  <meta name="description" content="The OW Academy Learning Hub, your cohort's community, live session schedule and lesson materials in one place." />
+  <meta name="theme-color" content="#0B1E3B" />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ACCESS GATE (shown only if an access code is set in hub.js) -->
+  <div class="gate" id="gate" hidden>
+    <form class="gate__card" id="gateForm">
+      <span class="brand__mark gate__mark">OW</span>
+      <h1>Learning Hub</h1>
+      <p>Enter your cohort access code to continue.</p>
+      <input type="password" id="gateInput" placeholder="Access code" autocomplete="off" />
+      <button type="submit" class="btn btn--gold btn--block">Enter</button>
+      <p class="gate__err" id="gateErr" hidden>That code isn't right. Check with your instructor.</p>
+      <a class="gate__back" href="index.html">← Back to the main site</a>
+    </form>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="nav" id="top">
+    <div class="container nav__inner">
+      <a class="brand" href="index.html" aria-label="OW Publishing House">
+        <img class="brand__mark" src="Logo/OW_Logo_Monogram_Simple.png" alt="OW Publishing House logo" />
+        <span class="brand__name">OW Publishing House</span>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="#schedule">Live Sessions</a>
+        <a href="#materials">Lesson Materials</a>
+        <a href="index.html">Main Site</a>
+      </nav>
+      <a id="navCommunity" href="#" class="btn btn--gold nav__cta" target="_blank" rel="noopener">WhatsApp Community</a>
+      <button class="nav__toggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HUB HEADER -->
+  <section class="hubhead">
+    <div class="container">
+      <p class="eyebrow eyebrow--gold">OW ACADEMY · LEARNING HUB</p>
+      <h1 class="hubhead__title">Everything for your cohort, in one place.</h1>
+      <p class="hubhead__sub">Your community, your weekly live sessions, and your lesson materials, organised week by week. New here? Start by joining the WhatsApp community below.</p>
+    </div>
+  </section>
+
+  <!-- QUICK ACCESS -->
+  <section class="section section--cream" style="padding-top:56px">
+    <div class="container">
+      <div class="grid grid--4" id="quickAccess">
+        <a class="quick" id="qaCommunity" href="#" target="_blank" rel="noopener">
+          <div class="quick__icon">💬</div>
+          <h3>WhatsApp community</h3>
+          <p>Join your cohort, ask questions, get support.</p>
+          <span class="quick__cta">Open →</span>
+        </a>
+        <a class="quick" href="#schedule">
+          <div class="quick__icon">🎥</div>
+          <h3>Live sessions</h3>
+          <p>Your weekly Zoom / Google Meet schedule.</p>
+          <span class="quick__cta">View schedule →</span>
+        </a>
+        <a class="quick" href="#materials">
+          <div class="quick__icon">📚</div>
+          <h3>Lesson materials</h3>
+          <p>Recordings, resources and assignments by week.</p>
+          <span class="quick__cta">Open materials →</span>
+        </a>
+        <a class="quick" id="qaInstructor" href="#" target="_blank" rel="noopener">
+          <div class="quick__icon">🙋</div>
+          <h3>Ask an instructor</h3>
+          <p>Stuck on something? Message us directly.</p>
+          <span class="quick__cta">Message →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE SESSION SCHEDULE -->
+  <section class="section" id="schedule">
+    <div class="container">
+      <div class="section__head" data-reveal>
+        <p class="eyebrow eyebrow--gold">LIVE SESSIONS</p>
+        <h2 class="section__title">Weekly live class schedule</h2>
+        <p class="section__lead">One live class each week over the 8-week program, on Zoom or Google Meet. Join links appear here each week.</p>
+      </div>
+      <div class="schedule" id="scheduleList"><!-- rendered by hub.js --></div>
+    </div>
+  </section>
+
+  <!-- LESSON MATERIALS -->
+  <section class="section section--cream" id="materials">
+    <div class="container">
+      <div class="section__head" data-reveal>
+        <p class="eyebrow eyebrow--gold">LESSON MATERIALS</p>
+        <h2 class="section__title">Your 8-week materials</h2>
+        <p class="section__lead">Each week holds its recording, resources and the practical assignment. Items marked "coming soon" unlock as the cohort reaches that week.</p>
+      </div>
+      <div class="materials" id="materialsList"><!-- rendered by hub.js --></div>
+    </div>
+  </section>
+
+  <!-- HOW THE ENVIRONMENT WORKS -->
+  <section class="band">
+    <div class="container band__inner" data-reveal>
+      <h2 class="band__title">Lean by design, community first.</h2>
+      <p class="band__sub">We start with a WhatsApp community, live weekly Zoom/Meet classes, and organised materials right here. As the cohorts grow, this hub becomes a full learning platform, same home, more power.</p>
+      <a id="bandCommunity" href="#" class="btn btn--gold" target="_blank" rel="noopener">Join the WhatsApp community</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a class="brand" href="index.html">
+          <img class="brand__mark" src="Logo/OW_Logo_Monogram_Simple.png" alt="OW Publishing House logo" />
+          <span class="brand__name">OW Publishing House</span>
+        </a>
+        <p>The OW Academy Learning Hub, community, live sessions and lesson materials for enrolled learners.</p>
+      </div>
+      <div class="footer__cols">
+        <div>
+          <h4>HUB</h4>
+          <a href="#schedule">Live Sessions</a>
+          <a href="#materials">Lesson Materials</a>
+        </div>
+        <div>
+          <h4>PROGRAM</h4>
+          <a href="index.html#program-weeks">8-Week Plan</a>
+          <a href="index.html#how">How It Works</a>
+        </div>
+        <div>
+          <h4>SITE</h4>
+          <a href="index.html">Main Site</a>
+          <a href="register.html">Apply</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__legal">
+      <p>© 2026 OW Publishing House. For enrolled learners. Earnings are not guaranteed and depend on skills, effort and client opportunities.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="db.js"></script>
+  <script src="hub.js"></script>
+</body>
+</html>

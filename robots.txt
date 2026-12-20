@@ -1,0 +1,14 @@
+# OW Digital Publishing Academy
+User-agent: *
+Allow: /
+
+# Private / internal pages (also noindex)
+Disallow: /admin.html
+Disallow: /content.html
+Disallow: /ops.html
+Disallow: /hub.html
+Disallow: /scripts/
+Disallow: /supabase/
+
+# Replace your-domain.com with your live domain after deploying
+Sitemap: https://your-domain.com/sitemap.xml

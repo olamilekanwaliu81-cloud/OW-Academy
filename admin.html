@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Participant Management, OW Digital Publishing Academy</title>
+  <meta name="description" content="OW Academy participant management, central record of registrations, cohorts, attendance, assignments, skills and project readiness." />
+  <meta name="theme-color" content="#0B1E3B" />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ACCESS GATE (shown only if an admin code is set in admin.js) -->
+  <div class="gate" id="adminGate" hidden>
+    <form class="gate__card" id="adminGateForm">
+      <span class="brand__mark gate__mark">OW</span>
+      <h1>Admin access</h1>
+      <p>Sign in to open participant management.</p>
+      <div id="adminEmailWrap" hidden><input type="email" id="adminEmail" placeholder="Admin email" autocomplete="username" style="margin-bottom:10px" /></div>
+      <input type="password" id="adminGateInput" placeholder="Password or admin code" autocomplete="current-password" />
+      <button type="submit" class="btn btn--gold btn--block">Enter</button>
+      <p class="gate__err" id="adminGateErr" hidden>That code isn't right.</p>
+      <a class="gate__back" href="index.html">← Back to the main site</a>
+    </form>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="nav" id="top">
+    <div class="container nav__inner">
+      <a class="brand" href="index.html" aria-label="OW Publishing House">
+        <img class="brand__mark" src="Logo/OW_Logo_Monogram_Simple.png" alt="OW Publishing House logo" />
+        <span class="brand__name">OW Academy · Admin</span>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="content.html">Content</a>
+        <a href="ops.html">Operations</a>
+        <a href="hub.html">Learning Hub</a>
+        <a href="index.html">Main Site</a>
+      </nav>
+      <button class="btn btn--gold nav__cta" id="addBtnTop">+ Add participant</button>
+      <button class="nav__toggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HEADER + STATS -->
+  <section class="adminhead">
+    <div class="container">
+      <p class="eyebrow eyebrow--gold">PARTICIPANT MANAGEMENT</p>
+      <h1 class="adminhead__title">Your central participant record</h1>
+      <p class="adminhead__sub">Registrations, cohorts, attendance, assignments, skills and project readiness, in one place. Data is saved in this browser only; export regularly to back it up.</p>
+      <div class="stats" id="stats"><!-- rendered by admin.js --></div>
+    </div>
+  </section>
+
+  <!-- TOOLBAR -->
+  <section class="container admin-toolbar">
+    <div class="toolbar__search">
+      <input type="search" id="search" placeholder="Search name, email or WhatsApp…" />
+    </div>
+    <div class="toolbar__filters">
+      <select id="filterCohort"><option value="">All cohorts</option></select>
+      <select id="filterStatus">
+        <option value="">All statuses</option>
+        <option>Applied</option><option>Enrolled</option><option>Active</option>
+        <option>Completed</option><option>Withdrawn</option>
+      </select>
+      <select id="filterReadiness">
+        <option value="">All readiness</option>
+        <option>Not ready</option><option>Developing</option><option>Ready</option>
+      </select>
+    </div>
+    <div class="toolbar__actions">
+      <button class="btn btn--ghost-dark btn--sm" id="importAppsBtn" title="Pull in applications saved by the registration page">Import applications</button>
+      <button class="btn btn--ghost-dark btn--sm" id="importCsvBtn">Import CSV</button>
+      <button class="btn btn--ghost-dark btn--sm" id="exportCsvBtn">Export CSV</button>
+      <button class="btn btn--ghost-dark btn--sm" id="exportJsonBtn">Export JSON</button>
+      <input type="file" id="csvFile" accept=".csv,.json" hidden />
+    </div>
+  </section>
+
+  <!-- TABLE -->
+  <section class="container admin-tablewrap">
+    <table class="ptable" id="ptable">
+      <thead>
+        <tr>
+          <th>Name</th><th>Cohort</th><th>Status</th>
+          <th>Attendance</th><th>Assignments</th><th>Readiness</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="ptbody"><!-- rendered by admin.js --></tbody>
+    </table>
+    <p class="ptable__empty" id="emptyState" hidden>
+      No participants yet. Click <strong>Import applications</strong> to pull in sign-ups from the
+      registration page, or <strong>+ Add participant</strong> to create one.
+    </p>
+  </section>
+
+  <div class="container admin-foot">
+    <p id="countNote"></p>
+  </div>
+
+  <!-- EDIT DRAWER -->
+  <div class="drawer" id="drawer" hidden>
+    <div class="drawer__scrim" id="drawerScrim"></div>
+    <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer__head">
+        <h2 id="drawerTitle">Edit participant</h2>
+        <button class="drawer__close" id="drawerClose" aria-label="Close">×</button>
+      </div>
+      <form id="pForm" class="drawer__body">
+        <input type="hidden" name="id" />
+        <div class="fieldrow"><label>Full name <span class="req">*</span><input name="fullname" required /></label></div>
+        <div class="fieldrow fieldrow--2">
+          <label>Email<input name="email" type="email" /></label>
+          <label>WhatsApp<input name="whatsapp" type="tel" /></label>
+        </div>
+        <div class="fieldrow fieldrow--2">
+          <label>Location<input name="location" /></label>
+          <label>Track
+            <select name="track">
+              <option value="">-</option>
+              <option>Book Publishing (flagship)</option><option>Digital Skills</option>
+              <option>Both</option><option>Not sure yet</option>
+            </select>
+          </label>
+        </div>
+        <div class="fieldrow fieldrow--2">
+          <label>Cohort<input name="cohort" list="cohortList" placeholder="e.g. Cohort 1" /></label>
+          <label>Status
+            <select name="status">
+              <option>Applied</option><option>Enrolled</option><option>Active</option>
+              <option>Completed</option><option>Withdrawn</option>
+            </select>
+          </label>
+        </div>
+        <datalist id="cohortList"></datalist>
+
+        <div class="grid8">
+          <div class="grid8__label">Attendance <span>(8 weeks)</span></div>
+          <div class="grid8__row" id="attendanceRow"></div>
+        </div>
+        <div class="grid8">
+          <div class="grid8__label">Assignments submitted <span>(8 weeks)</span></div>
+          <div class="grid8__row" id="assignmentsRow"></div>
+        </div>
+
+        <div class="fieldrow">
+          <label>Skills <span class="muted">(comma-separated)</span>
+            <input name="skills" placeholder="e.g. Cover design, Editing, KDP" />
+          </label>
+        </div>
+        <div class="fieldrow">
+          <label>Project readiness
+            <div class="readiness-pick" id="readinessPick">
+              <button type="button" data-val="Not ready" class="rp">Not ready</button>
+              <button type="button" data-val="Developing" class="rp">Developing</button>
+              <button type="button" data-val="Ready" class="rp">Ready</button>
+              <button type="button" class="rp rp--suggest" id="suggestReadiness" title="Suggest from attendance & assignments">Suggest ✨</button>
+            </div>
+            <input type="hidden" name="readiness" value="Not ready" />
+          </label>
+        </div>
+        <div class="fieldrow"><label>Notes<textarea name="notes" rows="3"></textarea></label></div>
+
+        <div class="drawer__actions">
+          <button type="button" class="btn btn--danger btn--sm" id="deleteBtn">Delete</button>
+          <div class="drawer__actions-right">
+            <button type="button" class="btn btn--ghost-dark btn--sm" id="cancelBtn">Cancel</button>
+            <button type="submit" class="btn btn--gold btn--sm">Save participant</button>
+          </div>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="db.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
