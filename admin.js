@@ -189,6 +189,10 @@ async function approveApp(a) {
   persistAppsLocal();
   render();
   toast(((rec.fullname || "Participant").split(" ")[0]) + " approved & enrolled.");
+  if (dbReady() && rec.email && OWDB.sendMail) {
+    try { await OWDB.sendMail({ kind: "approved", to: rec.email, name: rec.fullname, hubUrl: hubUrl() }); }
+    catch (e) { console.warn("Approval email failed", e); }
+  }
   openWa(a);
 }
 async function dismissApp(a) {
@@ -209,6 +213,10 @@ async function approveParticipant(id) {
   catch (e) { toast("Approve failed: " + e.message); return; }
   render();
   toast(((p.fullname || "Participant").split(" ")[0]) + " enrolled.");
+  if (dbReady() && p.email && OWDB.sendMail) {
+    try { await OWDB.sendMail({ kind: "approved", to: p.email, name: p.fullname, hubUrl: hubUrl() }); }
+    catch (e) { console.warn("Approval email failed", e); }
+  }
   openWa(p);
 }
 

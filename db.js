@@ -44,6 +44,9 @@
     async listApplications() { const { data, error } = await need().from("academy_applications").select("*").order("created_at", { ascending: false }); if (error) throw error; return data || []; },
     async deleteApplication(id) { const { error } = await need().from("academy_applications").delete().eq("id", id); if (error) throw error; },
 
+    // ----- Email (via the send-mail Edge Function; no-ops cleanly if not deployed) -----
+    async sendMail(payload) { if (!client) return; const { data, error } = await client.functions.invoke("send-mail", { body: payload }); if (error) throw error; return data; },
+
     // ----- Participants -----
     async listParticipants() { const { data, error } = await need().from("academy_participants").select("*").order("created_at"); if (error) throw error; return data || []; },
     async upsertParticipant(p) { const { data, error } = await need().from("academy_participants").upsert(p).select().single(); if (error) throw error; return data; },

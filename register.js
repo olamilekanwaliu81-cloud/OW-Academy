@@ -121,6 +121,17 @@ form.addEventListener('submit', async (e) => {
         consent: data.consent === 'Yes',
       });
     } catch (e) { console.warn('Application DB insert failed (saved locally instead)', e); }
+
+    // Email the admin that a new application arrived (non-blocking; needs the send-mail function).
+    if (OWDB.sendMail) {
+      try {
+        await OWDB.sendMail({ kind: 'new_application', application: {
+          fullname: data.fullname, email: data.email, whatsapp: data.whatsapp,
+          location: data.location, status: data.status, track: data.track,
+          cohort: data.cohort, motivation: data.motivation, referral: data.referral,
+        }});
+      } catch (e) { console.warn('Admin notification email failed', e); }
+    }
   }
 
   const submitBtn = form.querySelector('button[type="submit"]');
