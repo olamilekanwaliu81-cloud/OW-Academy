@@ -7,7 +7,7 @@
 const ADMIN_CODE = "";
 const WEEKS = 8;
 // Your public Learning Hub link, sent to approved participants on WhatsApp.
-// Leave blank to use this site's own /hub.html automatically (recommended once deployed).
+// Leave blank to use this site's own /hub automatically (recommended once deployed).
 const HUB_URL = "";
 // ===============================================================
 
@@ -114,7 +114,7 @@ async function importApplications() {
 }
 
 // ---------- WhatsApp + Learning Hub link ----------
-const hubUrl = () => (HUB_URL || (location.origin + "/hub.html"));
+const hubUrl = () => (HUB_URL || (location.origin + "/hub"));
 function waNumber(raw) {
   let d = String(raw || "").replace(/\D/g, "");
   if (!d) return "";
