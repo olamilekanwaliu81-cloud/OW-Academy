@@ -518,7 +518,91 @@ async function boot() {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#drawer").hidden) closeDrawer(); });
 }
 
-OWApp.router({ fallback: "home" });
+// ---------- Previews: other pages shown inside the dashboard ----------
+const PREVIEWS = {
+  hub: { url: "/hub", title: "Learning Hub", hint: "This is what participants see. Anyone with its address can open it, but the admin needs your login." },
+  ops: { url: "/ops", title: "Operations", hint: "Your operating guide for running the academy. Anyone with its address can open it." },
+  site: { url: "/", title: "Main website", hint: "Your public website. Its forms are live, so sending one creates a real application." },
+};
+let previewKey = "", previewDevice = "computer", previewNext = "";
+
+function openPreview(key) {
+  previewKey = key;
+  const frame = document.createElement("iframe");
+  frame.title = PREVIEWS[key].title + " preview";
+  frame.src = previewNext || PREVIEWS[key].url;
+  previewNext = "";
+  frame.addEventListener("load", () => keepInside(frame));
+  $("#previewStage").replaceChildren(frame);
+  $("#previewHint").textContent = PREVIEWS[key].hint;
+  fitPreview();
+}
+function closePreview() {
+  previewKey = "";
+  $("#previewStage").replaceChildren(); // also stops any video that was playing
+}
+// Links inside a preview open in the dashboard. Links to other websites open in a new tab.
+function keepInside(frame) {
+  const doc = frame.contentDocument;
+  if (!doc) return;
+  doc.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a) return;
+    const url = new URL(a.href, doc.baseURI);
+    if (!/^https?:$/.test(url.protocol)) return;
+    if (url.origin !== location.origin) { a.target = "_blank"; a.rel = "noopener"; return; }
+    const path = url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/");
+    if (path === "/admin") { e.preventDefault(); location.hash = url.hash.slice(1) || "home"; return; }
+    if (path === "/content") { e.preventDefault(); location.href = "/content"; return; }
+    const key = path === "/hub" ? "hub" : path === "/ops" ? "ops" : "site";
+    if (key !== previewKey) { e.preventDefault(); previewNext = path + url.hash; location.hash = key; }
+  });
+}
+// "Computer" draws the page at a full desktop width and scales it to fit.
+function fitPreview() {
+  const stage = $("#previewStage");
+  const frame = stage.querySelector("iframe");
+  if (!frame) return;
+  const phone = previewDevice === "phone" && window.innerWidth > 600;
+  stage.classList.toggle("is-phone", phone);
+  const room = stage.clientWidth;
+  let height = Math.max(420, window.innerHeight - (stage.getBoundingClientRect().top + window.scrollY) - 20);
+  let width, scale = 1, left = 0;
+  if (phone) {
+    width = Math.min(390, room);
+    left = (room - width) / 2;
+    height = Math.min(height, 844);
+  } else {
+    width = window.innerWidth > 860 ? Math.max(room, 1180) : room;
+    scale = room / width;
+  }
+  stage.style.height = height + "px";
+  Object.assign(frame.style, {
+    width: width + "px", height: (height - 2) / scale + "px", left: left + "px",
+    transform: scale < 1 ? `scale(${scale})` : "",
+  });
+}
+$$(".seg button").forEach((b) => b.addEventListener("click", () => {
+  previewDevice = b.dataset.device;
+  $$(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  fitPreview();
+}));
+$("#previewReload").addEventListener("click", () => openPreview(previewKey));
+window.addEventListener("resize", fitPreview);
+
+OWApp.router({
+  fallback: "home",
+  resolve: (hash) => {
+    if (PREVIEWS[hash]) return { view: "preview", nav: hash, title: PREVIEWS[hash].title };
+    return hash === "preview" ? { view: "home" } : null;
+  },
+  onShow: (r) => {
+    const preview = r.view === "preview";
+    $(".content").classList.toggle("is-preview", preview);
+    $("#addBtnTop").hidden = preview;
+    preview ? openPreview(r.nav) : closePreview();
+  },
+});
 
 // Gate: Supabase login when configured, otherwise the optional soft code.
 (async function gate() {

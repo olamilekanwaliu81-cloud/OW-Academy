@@ -110,8 +110,23 @@ a.row:hover .row__title{color:var(--gold-ed)}
 .app .admin-tablewrap{margin:0;padding:0;overflow-x:auto}
 .app .admin-tablewrap .ptable{min-width:760px}
 .app .admin-foot{margin:12px 0 0;padding:0;font-size:13px;color:var(--ink-soft)}
-.app .cms-wrap{padding:0;margin:0;max-width:880px}
+.app .cms-wrap{padding:0;margin:0}
+.app #weeksEditor{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:16px}
+.app .cms-week{margin:0}
 .app .subcard{margin-bottom:12px}
+
+/* ---- Previews inside the admin dashboard ---- */
+.app .content.is-preview{max-width:none;padding-bottom:20px}
+.preview__bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:12px}
+.preview__bar p{flex:1;min-width:220px;margin:0}
+.seg{display:inline-flex;overflow:hidden;border:1px solid var(--line-ed);border-radius:8px;background:#fff}
+.app .seg button{padding:8px 14px;border:0;background:none;color:var(--ink-soft);font:600 13px/1.2 'Inter',sans-serif;cursor:pointer}
+.app .seg button[aria-pressed="true"]{background:var(--ink-ed);color:#fff}
+.preview__stage{position:relative;overflow:hidden;border:1px solid var(--line-ed);border-radius:12px;background:#fff}
+.preview__stage iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0}
+.preview__stage.is-phone{border-color:transparent;background:none}
+.preview__stage.is-phone iframe{border:1px solid var(--ink-ed);border-radius:18px;background:#fff}
+@media (max-width:600px){ .seg{display:none} }
 
 /* ---- Smaller screens ---- */
 @media (max-width:1100px){
