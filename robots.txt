@@ -10,5 +10,4 @@ Disallow: /hub.html
 Disallow: /scripts/
 Disallow: /supabase/
 
-# Replace your-domain.com with your live domain after deploying
-Sitemap: https://your-domain.com/sitemap.xml
+Sitemap: https://owacademy.vercel.app/sitemap.xml
