@@ -164,7 +164,7 @@ function renderSubmissions() {
       <div class="subcard__actions">
         <button class="btn btn--gold btn--sm approveApp" data-i="${i}">Approve</button>
         ${wa ? `<button class="btn btn--ghost-dark btn--sm waApp" data-i="${i}">WhatsApp</button>` : ""}
-        <button class="btn btn--ghost btn--sm dismissApp" data-i="${i}">Dismiss</button>
+        <button class="btn btn--ghost-dark btn--sm dismissApp" data-i="${i}">Dismiss</button>
       </div>
     </div>`;
   }).join("");
