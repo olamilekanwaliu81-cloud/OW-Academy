@@ -44,7 +44,7 @@ const instructorUrl = () => HUB.instructorWhatsApp
 function wireLinks() {
   ["#sideCommunity", "#topCommunity"].forEach((s) => setLink($(s), HUB.whatsappCommunity));
   setLink($("#helpInstructor"), instructorUrl());
-  if (!instructorUrl()) $(".side__help").hidden = true;
+  $(".side__help").hidden = !instructorUrl();
 }
 
 // ---- Progress (ticked by the learner, kept on this device) ----
@@ -236,6 +236,8 @@ async function boot() {
   renderHome();
   renderBooks();
   renderLive();
+  const loading = $("#loading");
+  if (loading) loading.hidden = true;
   startRouter();
 }
 initGate(boot);
