@@ -149,8 +149,11 @@ function renderSubmissions() {
   const wrap = $("#submissionsWrap");
   if (!wrap) return;
   const list = pendingApps();
-  if (!list.length) { wrap.hidden = true; return; }
-  wrap.hidden = false;
+  const badge = $("#subBadge");
+  badge.hidden = !list.length; badge.textContent = list.length;
+  $("#subEmpty").hidden = !!list.length;
+  wrap.hidden = !list.length;
+  if (!list.length) { $("#subList").innerHTML = ""; return; }
   $("#subCount").textContent = `${list.length} awaiting approval`;
   $("#subList").innerHTML = list.map((a, i) => {
     const wa = waNumber(a.whatsapp);
@@ -236,12 +239,42 @@ function renderStats() {
   const ready = DATA.filter((p) => p.readiness === "Ready").length;
   const avgAtt = total ? Math.round((DATA.reduce((n, p) => n + count(p.attendance), 0) / (total * WEEKS)) * 100) : 0;
   const tiles = [
+    { n: pendingApps().length, l: "Waiting for approval" },
     { n: total, l: "Participants" },
-    { n: active, l: "Enrolled / active" },
+    { n: active, l: "Enrolled or active" },
     { n: ready, l: "Ready for projects" },
     { n: avgAtt + "%", l: "Avg attendance" },
   ];
   $("#stats").innerHTML = tiles.map((t) => `<div class="stat"><span class="stat__n">${t.n}</span><span class="stat__l">${t.l}</span></div>`).join("");
+}
+
+// ---------- Dashboard ----------
+function renderDashboard() {
+  const perWeek = Array.from({ length: WEEKS }, (_, i) => DATA.filter((p) => p.attendance[i]).length);
+  const top = Math.max(1, ...perWeek);
+  $("#chartAttendance").innerHTML = perWeek.some(Boolean)
+    ? `<div class="cols" role="img" aria-label="Participants present each week: ${perWeek.map((n, i) => `week ${i + 1}, ${n}`).join("; ")}">
+        ${perWeek.map((n, i) => `<div class="cols__col" title="Week ${i + 1}: ${n} present">
+          <span class="cols__val">${n}</span><span class="cols__bar" style="height:${(n / top) * 80}%"></span></div>`).join("")}
+       </div>
+       <div class="cols__x" aria-hidden="true">${perWeek.map((_, i) => `<span>Wk ${i + 1}</span>`).join("")}</div>`
+    : `<p class="empty">No attendance marked yet. Open a participant and tick the weeks they attended.</p>`;
+
+  const byTrack = {};
+  DATA.forEach((p) => { const k = p.track || "No track chosen"; byTrack[k] = (byTrack[k] || 0) + 1; });
+  const tracks = Object.entries(byTrack).sort((a, b) => b[1] - a[1]);
+  const most = tracks.length ? tracks[0][1] : 1;
+  $("#chartTrack").innerHTML = tracks.length
+    ? tracks.map(([k, n]) => `<div class="hbar" title="${esc(k)}: ${n}">
+        <span>${esc(k)}</span><span class="hbar__track"><span class="hbar__fill" style="width:${(n / most) * 100}%"></span></span><span class="hbar__val">${n}</span></div>`).join("")
+    : `<p class="empty">No participants yet. Approve an application to add the first one.</p>`;
+
+  const pending = pendingApps();
+  $("#recentSubs").innerHTML = pending.length
+    ? pending.slice(0, 6).map((a) => `<a class="row" href="#submissions">
+        <span class="row__no">${esc((a.fullname || "?").trim().charAt(0).toUpperCase() || "?")}</span>
+        <span class="row__body"><span class="row__title">${esc(a.fullname || "Unnamed")}</span><span class="row__sub">${esc([a.track, appWhen(a)].filter(Boolean).join(", "))}</span></span></a>`).join("")
+    : `<p class="empty">Nothing waiting.</p>`;
 }
 
 function cohorts() { return Array.from(new Set(DATA.map((p) => p.cohort).filter(Boolean))).sort(); }
@@ -292,7 +325,7 @@ function renderTable() {
   $("#countNote").textContent = DATA.length ? `Showing ${rows.length} of ${DATA.length} participant(s).` : "";
 }
 
-function render() { renderStats(); renderFilters(); renderTable(); renderSubmissions(); }
+function render() { renderStats(); renderFilters(); renderTable(); renderSubmissions(); renderDashboard(); }
 
 // ---------- Drawer / editor ----------
 let editingId = null;
@@ -460,6 +493,11 @@ async function boot() {
   }
   render();
   $("#addBtnTop").addEventListener("click", () => openDrawer(null));
+  if (dbReady()) {
+    const out = $("#logoutBtn");
+    out.hidden = false;
+    out.addEventListener("click", async () => { await OWDB.signOut(); location.reload(); });
+  }
   $("#search").addEventListener("input", renderTable);
   ["#filterCohort", "#filterStatus", "#filterReadiness"].forEach((s) => $(s).addEventListener("change", renderTable));
   $("#importAppsBtn").addEventListener("click", importApplications);
@@ -478,11 +516,9 @@ async function boot() {
     setReadiness(suggestReadiness(tmp));
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#drawer").hidden) closeDrawer(); });
-
-  // Mobile nav toggle
-  const nav = $(".nav"), toggle = $(".nav__toggle");
-  if (toggle) toggle.addEventListener("click", () => { const o = nav.classList.toggle("open"); toggle.setAttribute("aria-expanded", String(o)); });
 }
+
+OWApp.router({ fallback: "home" });
 
 // Gate: Supabase login when configured, otherwise the optional soft code.
 (async function gate() {

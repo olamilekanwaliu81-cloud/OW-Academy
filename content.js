@@ -59,10 +59,6 @@ function showEditor() {
 function showLogin() { $("#editor").hidden = true; $("#loginCard").hidden = false; }
 
 async function boot() {
-  // Nav toggle
-  const nav = $(".nav"), tg = $(".nav__toggle");
-  if (tg) tg.addEventListener("click", () => { const o = nav.classList.toggle("open"); tg.setAttribute("aria-expanded", String(o)); });
-
   if (!OWDB.ready) { $("#notConfigured").hidden = false; return; }
 
   // Settings save

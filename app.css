@@ -1,0 +1,166 @@
+/* =====================================================================
+   OW Academy app screens (Learning Hub, Admin, Course content).
+   Loaded after styles.css. Everything is scoped to body.app so the public
+   pages are untouched. Colours and fonts come from the site's own tokens.
+   ===================================================================== */
+body.app{--side:244px;background:var(--ivory);color:var(--ink-ed);font-family:'Inter',system-ui,sans-serif;line-height:1.55}
+.app [hidden]{display:none!important}
+.app h1,.app h2,.app h3{margin:0}
+.app :focus-visible{outline:2px solid var(--gold-ed);outline-offset:2px}
+.app svg.ico{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- Sidebar ---- */
+.side{position:fixed;inset:0 auto 0 0;width:var(--side);background:#fff;border-right:1px solid var(--line-ed);display:flex;flex-direction:column;padding:18px 14px;overflow-y:auto;z-index:60}
+.side__brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;color:var(--ink-ed);font-family:var(--serif);font-weight:600;font-size:17px}
+.side__brand img{width:34px;height:34px;object-fit:contain}
+.side__brand small{display:block;font:500 12px/1.3 'Inter',sans-serif;color:var(--ink-soft)}
+.side__nav{display:flex;flex-direction:column;gap:2px}
+.side__nav a,.side__nav button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:8px;background:none;color:var(--ink-soft);font:500 14px/1.2 'Inter',sans-serif;text-align:left;cursor:pointer}
+.side__nav a:hover,.side__nav button:hover{background:var(--paper);color:var(--ink-ed)}
+.side__nav a[aria-current="page"]{background:var(--ink-ed);color:#fff}
+.side__nav a.is-disabled{opacity:.45;pointer-events:none}
+.side__sep{border:0;border-top:1px solid var(--line-ed);margin:12px 4px}
+.side__badge{margin-left:auto;min-width:22px;padding:1px 6px;border-radius:11px;background:var(--gold-ed);color:#fff;font-size:12px;text-align:center}
+.side__help{margin-top:auto;padding:16px;border:1px solid var(--line-ed);border-radius:10px;background:var(--paper);font-size:13px;color:var(--ink-soft)}
+.side__help strong{display:block;margin-bottom:4px;font-family:var(--serif);font-size:15px;font-weight:600;color:var(--ink-ed)}
+.side__help .btn{margin-top:12px;width:100%;justify-content:center}
+.scrim{position:fixed;inset:0;background:rgba(14,27,51,.45);z-index:55}
+
+/* ---- Main column ---- */
+.main{margin-left:var(--side);min-height:100vh}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 28px;background:var(--ivory);border-bottom:1px solid var(--line-ed)}
+.topbar h1{font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.25}
+.topbar__actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.menu{display:none;padding:8px;border:1px solid var(--line-ed);border-radius:8px;background:#fff;color:var(--ink-ed);cursor:pointer}
+.content{padding:24px 28px 56px;max-width:1280px}
+
+/* ---- Building blocks ---- */
+.split{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:20px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:20px;min-width:0}
+.panel{background:#fff;border:1px solid var(--line-ed);border-radius:12px;padding:20px}
+.panel__head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.app .panel h2{font-family:var(--serif);font-weight:600;font-size:17px;line-height:1.35}
+.panel__head a{font-size:13px;font-weight:600;color:var(--gold-ed)}
+.soft{color:var(--ink-soft);font-size:13.5px}
+.empty{padding:28px 16px;text-align:center;color:var(--ink-soft);font-size:14px}
+.notice{margin-bottom:20px;padding:12px 16px;border:1px solid #f0dcb4;border-radius:8px;background:#fdf4e3;color:#6b5a2e;font-size:14px}
+.tag{display:inline-block;padding:3px 9px;border:1px solid var(--line-ed);border-radius:20px;background:var(--paper);color:var(--ink-soft);font-size:12px;font-weight:600;white-space:nowrap}
+.tag--done{border-color:#c7ead5;background:#eafaf0;color:#1c7a45}
+.tag--now{border-color:var(--gold-ed);color:#7d5c27}
+
+/* ---- Welcome banner ---- */
+.banner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:26px 28px;border-radius:12px;background:var(--ink-ed);color:var(--ivory)}
+.app .banner h2{font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.25;color:#fff}
+.banner p{margin:8px 0 0;max-width:52ch;color:rgba(255,255,255,.78);font-size:14.5px}
+
+/* ---- Eight-week progress spine ---- */
+.spine{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.spine a{display:block;padding-top:8px;border-top:8px solid var(--line-ed);text-align:center;font-size:12px;font-weight:600;color:var(--ink-soft)}
+.spine a.is-done{border-top-color:var(--ink-ed)}
+.spine a.is-now{border-top-color:var(--gold-ed);color:var(--ink-ed)}
+
+/* ---- Rows ---- */
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line-ed);color:var(--ink-ed)}
+.row:first-child{border-top:0}
+.row__no{display:grid;place-items:center;width:36px;height:36px;flex:0 0 auto;border:1px solid var(--line-ed);border-radius:8px;background:var(--paper);font-family:var(--serif);font-weight:600}
+.row__body{flex:1;min-width:0}
+.row__title{display:block;font-weight:600;font-size:14px}
+.row__sub{display:block;font-size:13px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.row:hover .row__title{color:var(--gold-ed)}
+.row.is-current .row__no{background:var(--ink-ed);border-color:var(--ink-ed);color:#fff}
+
+/* ---- Course grid: one book cover per week ---- */
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:18px}
+.book{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line-ed);border-radius:12px;background:#fff;color:var(--ink-ed)}
+.book:hover{border-color:var(--gold-ed)}
+.book__cover{margin:12px 12px 0;padding:18px 16px 16px 22px;min-height:132px;border-radius:3px 8px 8px 3px;background:var(--ink-ed);box-shadow:inset 7px 0 0 var(--gold-ed);color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.book__week{font-family:var(--serif);font-size:14px;color:#e6d3ad}
+.book__title{font-family:var(--serif);font-weight:500;font-size:18px;line-height:1.3}
+.book__body{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px;flex:1}
+.book__meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
+
+/* ---- Lesson view ---- */
+.video{aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:var(--ink-ed);color:var(--ivory);text-align:center;padding:0}
+.video iframe{width:100%;height:100%;border:0}
+.video__msg{padding:24px;font-size:14px}
+.video__msg .btn{margin-top:14px}
+.lesson__title{margin-top:18px}
+.lesson__actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+
+/* ---- Figures ---- */
+.app .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:0 0 20px}
+.app .stat{padding:16px 18px;border:1px solid var(--line-ed);border-radius:12px;background:#fff}
+.app .stat__n{display:block;font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.15;color:var(--ink-ed)}
+.app .stat__l{display:block;margin-top:4px;font-size:13px;color:var(--ink-soft)}
+.cols{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;height:180px;align-items:end;border-bottom:1px solid var(--line-ed)}
+.cols__col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.cols__val{font-size:12px;font-weight:600;color:var(--ink-ed)}
+.cols__bar{width:min(24px,70%);border-radius:4px 4px 0 0;background:var(--ink-ed)}
+.cols__col:hover .cols__bar{background:var(--gold-ed)}
+.cols__x{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:6px;text-align:center;font-size:12px;color:var(--ink-soft)}
+.hbar{display:grid;grid-template-columns:minmax(90px,190px) 1fr 32px;gap:12px;align-items:center;padding:6px 0;font-size:13px}
+.hbar__track{height:10px}
+.hbar__fill{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--ink-ed)}
+.hbar:hover .hbar__fill{background:var(--gold-ed)}
+.hbar__val{font-weight:600;text-align:right}
+
+/* ---- Admin tables and toolbar inside the shell ---- */
+.app .admin-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px;padding:0}
+.app .admin-tablewrap{margin:0;padding:0;overflow-x:auto}
+.app .admin-tablewrap .ptable{min-width:760px}
+.app .admin-foot{margin:12px 0 0;padding:0;font-size:13px;color:var(--ink-soft)}
+.app .cms-wrap{padding:0;margin:0;max-width:880px}
+.app .subcard{margin-bottom:12px}
+
+/* ---- Smaller screens ---- */
+@media (max-width:1100px){
+  .split{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .main{margin-left:0}
+  .side{transform:translateX(-100%);visibility:hidden;transition:transform .2s ease,visibility .2s}
+  body.side-open .side{transform:none;visibility:visible}
+  .menu{display:inline-flex}
+  .topbar{padding:10px 16px}
+  .topbar h1{font-size:19px}
+  .content{padding:18px 16px 48px}
+  .topbar__actions .btn{padding-left:12px;padding-right:12px;font-size:13px}
+}
+@media (max-width:520px){
+  .banner{padding:22px 20px}
+  .hbar{grid-template-columns:110px 1fr 28px}
+}
+@media (prefers-reduced-motion:reduce){ .side{transition:none} }
+
+/* ---- Fit older table and form styles to the shell ---- */
+.app .ptable td.rowactions{display:table-cell;text-align:right;white-space:nowrap}
+.app .ptable td.rowactions .btn+.btn{margin-left:6px}
+.app .toolbar__search{min-width:260px}
+.app .formcard{padding:20px;border-radius:12px;box-shadow:none}
+.app .cms-week{border-radius:12px;box-shadow:none}
+@media (max-width:520px){
+  .app .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .app .cms-week__grid{grid-template-columns:1fr}
+}
+
+/* ---- Participants become cards on phones, so Edit is never off-screen ---- */
+@media (max-width:600px){
+  .app .toolbar__search{flex-basis:100%;min-width:0;width:100%}
+  .app .admin-tablewrap{background:none;border:0;border-radius:0}
+  .app .admin-tablewrap .ptable{min-width:0;display:block;background:none;border:0}
+  .app .ptable thead{display:none}
+  .app .ptable tbody{display:flex;flex-direction:column;gap:12px}
+  .app .ptable tbody tr{display:block;padding:14px 16px;background:#fff;border:1px solid var(--line-ed);border-radius:12px}
+  .app .ptable td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0;border:0}
+  .app .ptable td:first-child{display:block;padding-bottom:8px}
+  .app .ptable td:nth-child(2)::before{content:"Cohort"}
+  .app .ptable td:nth-child(3)::before{content:"Status"}
+  .app .ptable td:nth-child(4)::before{content:"Attendance"}
+  .app .ptable td:nth-child(5)::before{content:"Assignments"}
+  .app .ptable td:nth-child(6)::before{content:"Readiness"}
+  .app .ptable td::before{font-size:13px;color:var(--ink-soft)}
+  .app .ptable td:nth-child(4)::before,.app .ptable td:nth-child(5)::before{margin-right:auto}
+  .app .ptable td.rowactions{display:flex;justify-content:flex-start;padding-top:10px}
+  .app .ptable td.rowactions .btn+.btn{margin-left:0}
+}

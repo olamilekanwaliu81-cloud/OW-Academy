@@ -12,8 +12,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=ed3" />
+  <link rel="stylesheet" href="app.css?v=1" />
 </head>
-<body>
+<body class="app">
 
   <!-- ACCESS GATE (shown only if an admin code is set in admin.js) -->
   <div class="gate" id="adminGate" hidden>
@@ -28,42 +29,70 @@
       </div>
       <button type="submit" class="btn btn--gold btn--block">Enter</button>
       <p class="gate__err" id="adminGateErr" hidden>That code isn't right.</p>
-      <a class="gate__back" href="/">← Back to the main site</a>
+      <a class="gate__back" href="/">Back to the main site</a>
     </form>
   </div>
 
-  <!-- NAVBAR -->
-  <header class="nav" id="top">
-    <div class="container nav__inner">
-      <a class="brand" href="/" aria-label="OW Publishing House">
-        <img class="brand__mark" src="Logo/OW_Logo_Monogram_Simple.png" alt="OW Publishing House logo" />
-        <span class="brand__name">OW Academy · Admin</span>
-      </a>
-      <nav class="nav__links" aria-label="Primary">
-        <a href="/content">Content</a>
-        <a href="/ops">Operations</a>
-        <a href="/hub">Learning Hub</a>
-        <a href="/">Main Site</a>
-      </nav>
-      <button class="btn btn--gold nav__cta" id="addBtnTop">+ Add participant</button>
-      <button class="nav__toggle" aria-label="Toggle menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </header>
+  <aside class="side" id="side">
+    <a class="side__brand" href="/">
+      <img src="Logo/OW_Logo_Monogram_Simple.png" alt="" />
+      <span>OW Academy<small>Admin</small></span>
+    </a>
+    <nav class="side__nav" aria-label="Admin">
+      <a href="#home" data-icon="home">Dashboard</a>
+      <a href="#submissions" data-icon="inbox">New submissions<span class="side__badge" id="subBadge" hidden></span></a>
+      <a href="#participants" data-icon="users">Participants</a>
+      <a href="/content" data-icon="edit">Course content</a>
+      <hr class="side__sep" />
+      <a href="/hub" data-icon="book">Learning Hub</a>
+      <a href="/ops" data-icon="layers">Operations</a>
+      <a href="/" data-icon="globe">Main website</a>
+      <button type="button" id="logoutBtn" data-icon="out" hidden>Log out</button>
+    </nav>
+  </aside>
+  <div class="scrim" hidden></div>
 
-  <!-- HEADER + STATS -->
-  <section class="adminhead">
-    <div class="container">
-      <p class="eyebrow eyebrow--gold">PARTICIPANT MANAGEMENT</p>
-      <h1 class="adminhead__title">Your central participant record</h1>
-      <p class="adminhead__sub">Registrations flow in from the application form. Approve a submission to enrol them and send their Learning Hub link. Everything is stored securely in your Academy database.</p>
-      <div class="stats" id="stats"><!-- rendered by admin.js --></div>
-    </div>
-  </section>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side" data-icon="menu"></button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="topbar__actions">
+        <button class="btn btn--gold btn--sm" id="addBtnTop">Add participant</button>
+      </div>
+    </header>
 
+    <main class="content">
+      <section data-view="home" data-title="Dashboard">
+        <div class="stats" id="stats"><!-- rendered by admin.js --></div>
+        <div class="split">
+          <div class="stack">
+            <div class="panel">
+              <div class="panel__head"><h2>Attendance by week</h2><span class="soft">Participants marked present</span></div>
+              <div id="chartAttendance"></div>
+            </div>
+            <div class="panel">
+              <div class="panel__head"><h2>Participants by track</h2></div>
+              <div id="chartTrack"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel__head"><h2>Waiting for approval</h2><a href="#submissions">Review</a></div>
+            <div class="rows" id="recentSubs"></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-view="submissions" data-title="New submissions" hidden>
+        <div id="submissionsWrap" hidden>
+          <p class="soft" style="margin:0 0 14px"><span id="subCount"></span>. Approving enrols the person and emails their Learning Hub link.</p>
+          <div class="sublist" id="subList"><!-- rendered by admin.js --></div>
+        </div>
+        <div class="panel empty" id="subEmpty">No applications are waiting. New ones appear here when people apply.</div>
+      </section>
+
+      <section data-view="participants" data-title="Participants" hidden>
   <!-- TOOLBAR -->
-  <section class="container admin-toolbar">
+  <div class="admin-toolbar">
     <div class="toolbar__search">
       <input type="search" id="search" placeholder="Search name, email or WhatsApp…" />
     </div>
@@ -86,19 +115,10 @@
       <button class="btn btn--ghost-dark btn--sm" id="exportJsonBtn">Export JSON</button>
       <input type="file" id="csvFile" accept=".csv,.json" hidden />
     </div>
-  </section>
-
-  <!-- NEW SUBMISSIONS (applications awaiting approval) -->
-  <section class="container" id="submissionsWrap" hidden>
-    <div class="subhead">
-      <h2>New submissions</h2>
-      <span class="subcount" id="subCount"></span>
-    </div>
-    <div class="sublist" id="subList"><!-- rendered by admin.js --></div>
-  </section>
+  </div>
 
   <!-- TABLE -->
-  <section class="container admin-tablewrap">
+  <div class="panel admin-tablewrap">
     <table class="ptable" id="ptable">
       <thead>
         <tr>
@@ -109,13 +129,17 @@
       <tbody id="ptbody"><!-- rendered by admin.js --></tbody>
     </table>
     <p class="ptable__empty" id="emptyState" hidden>
-      No enrolled participants yet. New sign-ups appear under <strong>New submissions</strong> above —
-      approve one to add them here, or <strong>+ Add participant</strong> to create one manually.
+      No enrolled participants yet. New sign-ups appear under <strong>New submissions</strong> above.
+      Approve one to add them here, or <strong>Add participant</strong> to create one manually.
     </p>
-  </section>
+  </div>
 
-  <div class="container admin-foot">
+  <div class="admin-foot">
     <p id="countNote"></p>
+  </div>
+
+      </section>
+    </main>
   </div>
 
   <!-- EDIT DRAWER -->
@@ -197,6 +221,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="db.js"></script>
+  <script src="app.js?v=1"></script>
   <script src="admin.js"></script>
 </body>
 </html>

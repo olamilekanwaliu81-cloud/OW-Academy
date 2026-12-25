@@ -11,35 +11,37 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=ed3" />
+  <link rel="stylesheet" href="app.css?v=1" />
 </head>
-<body>
+<body class="app">
 
-  <!-- NAVBAR -->
-  <header class="nav" id="top">
-    <div class="container nav__inner">
-      <a class="brand" href="/" aria-label="OW Publishing House">
-        <img class="brand__mark" src="Logo/OW_Logo_Monogram_Simple.png" alt="OW Publishing House logo" />
-        <span class="brand__name">OW Academy · Content</span>
-      </a>
-      <nav class="nav__links" aria-label="Primary">
-        <a href="/admin">Participants</a>
-        <a href="/ops">Operations</a>
-        <a href="/hub">Learning Hub</a>
-      </nav>
-      <button class="btn btn--ghost-dark btn--sm nav__cta" id="logoutBtn" hidden>Log out</button>
-      <button class="nav__toggle" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
-    </div>
-  </header>
+  <aside class="side" id="side">
+    <a class="side__brand" href="/">
+      <img src="Logo/OW_Logo_Monogram_Simple.png" alt="" />
+      <span>OW Academy<small>Admin</small></span>
+    </a>
+    <nav class="side__nav" aria-label="Admin">
+      <a href="/admin#home" data-icon="home">Dashboard</a>
+      <a href="/admin#submissions" data-icon="inbox">New submissions</a>
+      <a href="/admin#participants" data-icon="users">Participants</a>
+      <a href="/content" aria-current="page" data-icon="edit">Course content</a>
+      <hr class="side__sep" />
+      <a href="/hub" data-icon="book">Learning Hub</a>
+      <a href="/ops" data-icon="layers">Operations</a>
+      <a href="/" data-icon="globe">Main website</a>
+      <button type="button" id="logoutBtn" data-icon="out" hidden>Log out</button>
+    </nav>
+  </aside>
+  <div class="scrim" hidden></div>
 
-  <section class="adminhead">
-    <div class="container">
-      <p class="eyebrow eyebrow--gold">CONTENT CMS</p>
-      <h1 class="adminhead__title">Manage your schedule &amp; lesson materials</h1>
-      <p class="adminhead__sub">Paste your weekly Zoom links, video-lesson links (YouTube/Vimeo/Drive), resources and assignment links here. The Learning Hub updates live, no code.</p>
-    </div>
-  </section>
-
-  <div class="container cms-wrap">
+  <div class="main">
+    <header class="topbar">
+      <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side" data-icon="menu"></button>
+      <h1 id="pageTitle">Course content</h1>
+    </header>
+    <main class="content">
+      <p class="soft" style="margin:0 0 18px;max-width:68ch">Add each week's class link, video, resources and assignment link here. The Learning Hub updates as soon as you save.</p>
+  <div class="cms-wrap">
 
     <!-- Not configured notice -->
     <div class="cms-notice" id="notConfigured" hidden>
@@ -85,11 +87,15 @@
     </div>
   </div>
 
+    </main>
+  </div>
+
   <div class="toast" id="toast" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="db.js"></script>
+  <script src="app.js?v=1"></script>
   <script src="content.js"></script>
 </body>
 </html>

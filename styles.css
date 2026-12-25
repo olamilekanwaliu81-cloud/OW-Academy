@@ -908,3 +908,22 @@ a.divcard__tool:hover{color:var(--navy)}
 .subcard__actions{ display:flex; flex-wrap:wrap; gap:8px; flex:0 0 auto; }
 .rowactions{ display:flex; gap:6px; justify-content:flex-end; align-items:center; }
 @media (max-width:640px){ .subcard{ flex-direction:column; } .subcard__actions{ width:100%; } }
+
+/* ===== Fixes: phone menu, required-field marks, registration on phones ===== */
+/* The menu now flows in order, so Apply Now can't sit on top of a link. */
+@media (max-width:1024px){
+  .nav.open{max-height:100vh;overflow-y:auto}
+  .nav.open .nav__inner{flex-wrap:wrap;height:auto;min-height:72px}
+  .nav.open .nav__inner > :first-child,.nav.open .nav__toggle{margin-block:12px}
+  .nav.open .nav__toggle{order:1}
+  .nav.open .nav__links{position:static;order:2;flex-basis:100%;padding:8px 0 20px;background:none;border:0}
+  .nav.open .nav__cta{position:static;order:3;flex-basis:100%;justify-content:center;margin-bottom:20px}
+}
+/* The red asterisk stays on the same line as its label. */
+.formcard label:not(.switch),.drawer__body label{display:flex;flex-wrap:wrap;column-gap:5px;align-content:flex-start;align-items:baseline}
+.formcard label:not(.switch) > :is(input,select,textarea,small),.drawer__body label > :is(input,select,textarea){flex:0 0 100%}
+/* On phones, get applicants to the form sooner. The same steps show after they submit. */
+@media (max-width:900px){
+  .reg__next{display:none}
+  .reg__points{margin-bottom:0}
+}
