@@ -96,8 +96,18 @@ function showSuccess(data) {
   successBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+const submitBtn = form.querySelector('button[type="submit"]');
+let sending = false; // true from the first press until we know the outcome
+
+function setSending(on) {
+  sending = on;
+  submitBtn.disabled = on;
+  submitBtn.textContent = on ? 'Submitting…' : 'Submit application';
+}
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (sending) return; // ignore double presses
   errBox.hidden = true;
   form.querySelectorAll('input, select, textarea').forEach((el) => el.classList.add('touched'));
 
@@ -108,11 +118,21 @@ form.addEventListener('submit', async (e) => {
     return;
   }
 
+  setSending(true); // lock the button before any network request starts
   const data = collect();
   saveLocally(data);
 
-  // Save to Supabase if configured (in addition to the local safety net).
-  if (window.OWDB && OWDB.ready) {
+  const fail = (msg) => { setSending(false); showError(msg); };
+
+  // Save to Supabase when the site is configured for it. Success is only
+  // shown once the database has the application.
+  if (window.OW_SUPABASE && window.OW_SUPABASE.url) {
+    if (!(window.OWDB && OWDB.ready)) {
+      fail('We could not connect. Check your network, reload this page and try again.');
+      return;
+    }
+
+    let alreadyReceived = false;
     try {
       await OWDB.addApplication({
         fullname: data.fullname, email: data.email, whatsapp: data.whatsapp,
@@ -120,23 +140,28 @@ form.addEventListener('submit', async (e) => {
         cohort: data.cohort, motivation: data.motivation, referral: data.referral,
         consent: data.consent === 'Yes',
       });
-    } catch (e) { console.warn('Application DB insert failed (saved locally instead)', e); }
+    } catch (err) {
+      // 23505 = this email is already in the database (one application per email).
+      if (err && err.code === '23505') {
+        alreadyReceived = true;
+      } else {
+        console.warn('Application was not saved', err);
+        fail('Your application did not go through. Check your network and press Submit again. It will only be counted once.');
+        return;
+      }
+    }
 
-    // Email the admin that a new application arrived (non-blocking; needs the send-mail function).
-    if (OWDB.sendMail) {
+    // Email the admin about new applications only (never for a repeat).
+    if (!alreadyReceived && OWDB.sendMail) {
       try {
         await OWDB.sendMail({ kind: 'new_application', application: {
           fullname: data.fullname, email: data.email, whatsapp: data.whatsapp,
           location: data.location, status: data.status, track: data.track,
           cohort: data.cohort, motivation: data.motivation, referral: data.referral,
         }});
-      } catch (e) { console.warn('Admin notification email failed', e); }
+      } catch (err) { console.warn('Admin notification email failed', err); }
     }
   }
-
-  const submitBtn = form.querySelector('button[type="submit"]');
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Submitting…';
 
   // If a Formspree/Getform endpoint is configured, POST to it.
   if (FORMSPREE_ENDPOINT) {
@@ -148,14 +173,12 @@ form.addEventListener('submit', async (e) => {
       });
       if (!res.ok) throw new Error('Submission failed');
     } catch (err) {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Submit application';
-      showError('Something went wrong sending your application. Please try again, or contact us on WhatsApp.');
+      fail('Something went wrong sending your application. Please try again, or contact us on WhatsApp.');
       return;
     }
   }
 
-  // Success (whether submitted to an endpoint or saved locally + WhatsApp hand-off)
+  // The button stays locked: the form is replaced by the success message.
   showSuccess(data);
 });
 
