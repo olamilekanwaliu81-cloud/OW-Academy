@@ -12,6 +12,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=ed3" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/admin.webmanifest" />
+  <meta name="apple-mobile-web-app-title" content="OW Admin" />
 </head>
 <body>
 
@@ -308,5 +311,6 @@
     const nav = document.querySelector('.nav'), tg = document.querySelector('.nav__toggle');
     if (tg) { tg.addEventListener('click', () => { const o = nav.classList.toggle('open'); tg.setAttribute('aria-expanded', String(o)); }); nav.querySelectorAll('.nav__links a,.nav__cta').forEach((a) => a.addEventListener('click', () => { nav.classList.remove('open'); tg.setAttribute('aria-expanded', 'false'); })); }
   </script>
+  <script src="pwa.js"></script>
 </body>
 </html>

@@ -927,3 +927,28 @@ a.divcard__tool:hover{color:var(--navy)}
   .reg__next{display:none}
   .reg__points{margin-bottom:0}
 }
+
+/* =====================================================================
+   Phones and small tablets: comfortable to read and tap.
+   ===================================================================== */
+@media (max-width:860px){
+  /* Under 16px, iPhones zoom the page in when a field is tapped. */
+  input:not([type="checkbox"]):not([type="radio"]),select,textarea{font-size:16px!important}
+  /* Small text links get a finger-sized tap area. */
+  .footer__cols a{padding:9px 0;margin-bottom:0}
+  .reg__back,.gate__back,.panel__head a,a.divcard__tool{display:inline-block;padding-top:10px;padding-bottom:10px}
+  .reg__back{margin-bottom:14px}
+  .pwtoggle{min-height:40px}
+  .btn--xs{min-height:40px}
+  .drawer__close{min-width:44px;min-height:44px}
+  .track__badge,.testimonial__tag,.subtag,.flowstep__tool{font-size:12px!important}
+}
+
+/* Small phones: nothing may push the page wider than the screen. */
+@media (max-width:860px){
+  .reg__grid,.formcard form,.formcard label,.formcard .fieldrow--2{grid-template-columns:minmax(0,1fr)}
+  input,select,textarea{min-width:0;max-width:100%}
+}
+@media (max-width:420px){
+  .formcard--lg{padding:26px 18px}
+}
