@@ -4,7 +4,7 @@
   "short_name": "OW Admin",
   "description": "Applications, participants and course content.",
   "start_url": "/admin",
-  "scope": "/",
+  "scope": "/admin",
   "display": "standalone",
   "background_color": "#F6F1E7",
   "theme_color": "#0B1E3B",

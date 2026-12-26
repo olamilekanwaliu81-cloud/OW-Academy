@@ -1,6 +1,6 @@
 // OW Academy service worker: makes the site installable and usable on a weak network.
 // Network first, so a new upload shows straight away. Saved copies are only used offline.
-const CACHE = "ow-v1";
+const CACHE = "ow-v2";
 
 // The only pages that may open from a saved copy. Admin, course content and
 // registration always need the network: offline they would not work correctly.
@@ -8,7 +8,7 @@ const OFFLINE_PAGES = ["/", "/hub", "/ops"];
 
 const SAVE_FIRST = [
   "/offline", "/", "/hub",
-  "/styles.css", "/app.css", "/app.js", "/hub.js", "/script.js", "/db.js", "/supabase-config.js", "/pwa.js",
+  "/styles.css", "/app.css", "/app.js", "/hub.js", "/profile.js", "/script.js", "/db.js", "/supabase-config.js", "/pwa.js",
   "/favicon.svg", "/Logo/OW_Logo_Monogram_Simple.png", "/icons/icon-192.png",
 ];
 

@@ -49,7 +49,16 @@ async function loadEditor() {
   } catch (e) { toast("Could not load content: " + e.message); }
 }
 
-function showEditor() {
+// Inside the admin dashboard the page comes without its own sidebar.
+if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("is-embedded");
+
+async function showEditor() {
+  const problem = await OWDB.adminProblem();
+  if (problem) {
+    showLogin();
+    $("#loginErr").textContent = problem; $("#loginErr").hidden = false;
+    return;
+  }
   $("#loginCard").hidden = true;
   $("#notConfigured").hidden = true;
   $("#editor").hidden = false;

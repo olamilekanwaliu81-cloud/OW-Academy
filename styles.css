@@ -952,3 +952,18 @@ a.divcard__tool:hover{color:var(--navy)}
 @media (max-width:420px){
   .formcard--lg{padding:26px 18px}
 }
+
+/* ===== Accounts: "Log in" beside Apply, "Sign up" for people who applied ===== */
+.nav__links{margin-inline:auto}
+.nav__login{margin-right:18px;color:var(--ink-ed);font-weight:600;font-size:15px;white-space:nowrap}
+.nav__login:hover{color:var(--gold-ed)}
+.hero__actions{align-items:center}
+.hero__actions .hero__more{flex-basis:100%;width:max-content;color:var(--ink-soft);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.final__signup,.reg__signup{margin:16px 0 0;font-size:15px}
+.final__signup a,.reg__signup a{color:var(--gold-ed);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:1180px){ .nav__links{gap:20px} }
+@media (max-width:1024px){
+  .nav__login{margin:0 12px 0 auto}
+  .nav.open .nav__links{margin:0}
+}
+@media (max-width:380px){ .brand__name{font-size:14px} }

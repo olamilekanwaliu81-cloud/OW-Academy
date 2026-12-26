@@ -20,6 +20,8 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": 
 
 let DATA = load();
 let APPS = [];  // pending applications (new submissions awaiting approval)
+let PROFILES = {};  // what participants filled in themselves, by email address
+let PHOTOS = {};    // picture addresses, by storage path
 
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
@@ -87,6 +89,28 @@ async function persistDelete(id) {
   if (!dbReady()) save();
 }
 
+// ---------- Participant profiles (filled in by participants in the Hub) ----------
+const profileFor = (p) => PROFILES[String((p && p.email) || "").trim().toLowerCase()];
+const livesIn = (pr) => [pr.city, pr.state].filter(Boolean).join(", ");
+function placeLine(p) {
+  const pr = profileFor(p);
+  if (!pr) return "";
+  return [pr.hometown && `From ${pr.hometown}.`, livesIn(pr) && `Lives in ${livesIn(pr)}.`].filter(Boolean).join(" ");
+}
+function avatar(p, size) {
+  const pr = profileFor(p);
+  const url = pr && PHOTOS[pr.photo_path];
+  if (url) return `<span class="avatar ${size}" style="background-image:url('${esc(url)}')" aria-hidden="true"></span>`;
+  return `<span class="avatar ${size}" aria-hidden="true">${esc(String(p.fullname || "?").trim().charAt(0).toUpperCase() || "?")}</span>`;
+}
+async function loadProfiles() {
+  try {
+    const list = await OWDB.listProfiles();
+    PROFILES = Object.fromEntries(list.map((pr) => [String(pr.email || "").toLowerCase(), pr]));
+    PHOTOS = await OWDB.photoUrls(list.map((pr) => pr.photo_path));
+  } catch (e) { console.warn("Profiles could not be loaded", e); toast("Could not load participant profiles: " + e.message); }
+}
+
 // ---------- Import applications from the registration page ----------
 async function importApplications() {
   let apps = [];
@@ -129,7 +153,7 @@ function waApproveLink(p) {
   const first = String((p && p.fullname) || "there").trim().split(/\s+/)[0] || "there";
   const text =
     `Hi ${first}, great news — you've been accepted into the OW Digital Publishing Academy!\n\n` +
-    `Here's your Learning Hub (schedule, live sessions & lesson materials):\n${hubUrl()}\n\n` +
+    `Create your account with the email you applied with, then open your Learning Hub (schedule, live sessions & lesson materials):\n${new URL("/hub-login#signup", hubUrl()).href}\n\n` +
     `Join in and we'll share your cohort start date shortly.\n— OW Publishing House`;
   return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
 }
@@ -161,6 +185,7 @@ function renderSubmissions() {
       <div class="subcard__main">
         <div class="subcard__name">${esc(a.fullname) || "<em>Unnamed</em>"}</div>
         <div class="subcard__meta">${esc(a.email || "")}${a.whatsapp ? " · " + esc(a.whatsapp) : ""}${a.location ? " · " + esc(a.location) : ""}</div>
+        ${placeLine(a) ? `<div class="subcard__meta">${esc(placeLine(a))}</div>` : ""}
         <div class="subcard__tags">${a.track ? `<span class="subtag">${esc(a.track)}</span>` : ""}${a.status ? `<span class="subtag">${esc(a.status)}</span>` : ""}${appWhen(a) ? `<span class="subtag subtag--muted">${appWhen(a)}</span>` : ""}</div>
         ${a.motivation ? `<div class="subcard__why">${esc(a.motivation)}</div>` : ""}
       </div>
@@ -274,6 +299,24 @@ function renderDashboard() {
         <span>${esc(k)}</span><span class="hbar__track"><span class="hbar__fill" style="width:${(n / most) * 100}%"></span></span><span class="hbar__val">${n}</span></div>`).join("")
     : `<p class="empty">No participants yet. Approve an application to add the first one.</p>`;
 
+  // Home towns as typed, counted by the part before the first comma.
+  const towns = {};
+  let filled = 0;
+  DATA.forEach((p) => {
+    const town = String((profileFor(p) || {}).hometown || "").split(",")[0].trim();
+    if (!town) return;
+    filled++;
+    const key = town.toLowerCase();
+    towns[key] = towns[key] || { name: town, n: 0 };
+    towns[key].n++;
+  });
+  const places = Object.values(towns).sort((a, b) => b.n - a.n);
+  $("#fromNote").textContent = filled ? `${filled} of ${DATA.length} have said` : "";
+  $("#chartFrom").innerHTML = places.length
+    ? places.slice(0, 8).map((t) => `<div class="hbar" title="${esc(t.name)}: ${t.n}">
+        <span>${esc(t.name)}</span><span class="hbar__track"><span class="hbar__fill" style="width:${(t.n / places[0].n) * 100}%"></span></span><span class="hbar__val">${t.n}</span></div>`).join("")
+    : `<p class="empty">Nothing yet. It appears once participants fill in their profile.</p>`;
+
   const pending = pendingApps();
   $("#recentSubs").innerHTML = pending.length
     ? pending.slice(0, 6).map((a) => `<a class="row" href="#submissions">
@@ -297,7 +340,7 @@ function filtered() {
     if (fc && p.cohort !== fc) return false;
     if (fs && p.status !== fs) return false;
     if (fr && p.readiness !== fr) return false;
-    if (q && !(`${p.fullname} ${p.email} ${p.whatsapp}`.toLowerCase().includes(q))) return false;
+    if (q && !(`${p.fullname} ${p.email} ${p.whatsapp} ${placeLine(p)}`.toLowerCase().includes(q))) return false;
     return true;
   });
 }
@@ -308,8 +351,11 @@ function renderTable() {
   tbody.innerHTML = rows.map((p) => `
     <tr data-id="${p.id}">
       <td>
-        <div class="pname">${esc(p.fullname) || "<em>Unnamed</em>"}</div>
-        <div class="pmeta">${esc(p.email || p.whatsapp || "")}</div>
+        <div class="pcell">${avatar(p, "avatar--sm")}<div>
+          <div class="pname">${esc(p.fullname) || "<em>Unnamed</em>"}</div>
+          <div class="pmeta">${esc(p.email || p.whatsapp || "")}</div>
+          ${placeLine(p) ? `<div class="pmeta">${esc(placeLine(p))}</div>` : ""}
+        </div></div>
       </td>
       <td>${p.cohort ? esc(p.cohort) : '<span class="pmeta">-</span>'}</td>
       <td><span class="pill pill--${statusClass(p.status)}">${esc(p.status)}</span></td>
@@ -330,7 +376,27 @@ function renderTable() {
   $("#countNote").textContent = DATA.length ? `Showing ${rows.length} of ${DATA.length} participant(s).` : "";
 }
 
-function render() { renderStats(); renderFilters(); renderTable(); renderSubmissions(); renderDashboard(); }
+// ---------- Top bar: search and notifications ----------
+function renderQuickSearch() {
+  const q = $("#quickSearch").value.trim().toLowerCase();
+  const host = $("#quickResults");
+  if (!q) { host.innerHTML = '<p class="drop__empty">Type to find a participant or applicant.</p>'; return; }
+  const match = (p) => `${p.fullname} ${p.email} ${p.whatsapp} ${placeLine(p)}`.toLowerCase().includes(q);
+  const people = DATA.filter(match).slice(0, 6);
+  const waiting = pendingApps().filter(match).slice(0, 4);
+  host.innerHTML = people.map((p) => `<button type="button" data-open="${esc(p.id)}">${esc(p.fullname || "Unnamed")}<small>${esc(p.status)}. ${esc(p.email || p.whatsapp || "")}</small></button>`).join("")
+    + waiting.map((a) => `<a href="#submissions">${esc(a.fullname || "Unnamed")}<small>Waiting for approval</small></a>`).join("")
+    || '<p class="drop__empty">Nobody matches that.</p>';
+}
+function renderNotices() {
+  const pending = pendingApps();
+  $("#bellDot").hidden = !pending.length;
+  $("#notices").innerHTML = pending.length
+    ? pending.slice(0, 6).map((a) => `<a href="#submissions">${esc(a.fullname || "Unnamed")}<small>Applied ${esc(appWhen(a))}, waiting for approval</small></a>`).join("")
+    : '<p class="drop__empty">Nothing waiting.</p>';
+}
+
+function render() { renderStats(); renderFilters(); renderTable(); renderSubmissions(); renderDashboard(); renderNotices(); renderQuickSearch(); }
 
 // ---------- Drawer / editor ----------
 let editingId = null;
@@ -359,10 +425,21 @@ function openDrawer(id) {
   weekToggles("#attendanceRow", p.attendance);
   weekToggles("#assignmentsRow", p.assignments);
   setReadiness(p.readiness);
+  showProfile(id ? p : null);
   $("#deleteBtn").style.visibility = id ? "visible" : "hidden";
   $("#drawer").hidden = false;
   document.body.style.overflow = "hidden";
   setTimeout(() => f.fullname.focus(), 50);
+}
+// What the participant filled in about themselves. Read only here.
+function showProfile(p) {
+  const box = $("#pFile");
+  box.hidden = !(p && dbReady());
+  if (box.hidden) return;
+  const pr = profileFor(p);
+  if (!pr) { box.innerHTML = '<span class="soft">No profile yet. It shows here after they sign up in the Learning Hub.</span>'; return; }
+  const rows = [["From", pr.hometown], ["Lives in", livesIn(pr)], ["Address", pr.address], ["WhatsApp", pr.whatsapp]];
+  box.innerHTML = avatar(p, "") + `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v || "Not filled in")}</dd>`).join("")}</dl>`;
 }
 function closeDrawer() { $("#drawer").hidden = true; document.body.style.overflow = ""; editingId = null; }
 
@@ -406,12 +483,13 @@ function download(filename, text, type) {
 }
 const csvCell = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
 function exportCsv() {
-  const cols = ["id", "fullname", "email", "whatsapp", "location", "track", "cohort", "status", "attendanceCount", "assignmentsCount", "attendance", "assignments", "skills", "readiness", "notes", "createdAt", "source"];
+  const cols = ["id", "fullname", "email", "whatsapp", "location", "track", "cohort", "status", "attendanceCount", "assignmentsCount", "attendance", "assignments", "skills", "readiness", "notes", "createdAt", "source", "from", "city", "state", "address", "hasAccount"];
   const rows = [cols.join(",")].concat(DATA.map((p) => [
     p.id, p.fullname, p.email, p.whatsapp, p.location, p.track, p.cohort, p.status,
     count(p.attendance), count(p.assignments),
     p.attendance.map((b) => (b ? 1 : 0)).join(" "), p.assignments.map((b) => (b ? 1 : 0)).join(" "),
     (p.skills || []).join("; "), p.readiness, p.notes, p.createdAt, p.source,
+    ...((pr) => [pr.hometown, pr.city, pr.state, pr.address, profileFor(p) ? "yes" : "no"])(profileFor(p) || {}),
   ].map(csvCell).join(",")));
   download(`ow-participants-${new Date().toISOString().slice(0, 10)}.csv`, rows.join("\n"), "text/csv");
 }
@@ -490,6 +568,7 @@ async function boot() {
     try { DATA = (await OWDB.listParticipants()).map(dbToLocal); }
     catch (e) { toast("Could not load from database: " + e.message); DATA = []; }
     try { APPS = await OWDB.listApplications(); } catch (e) { APPS = []; }
+    await loadProfiles();
     // In live mode submissions appear automatically — hide the manual import button.
     const imp = $("#importAppsBtn"); if (imp) imp.hidden = true;
   } else {
@@ -499,10 +578,18 @@ async function boot() {
   render();
   $("#addBtnTop").addEventListener("click", () => openDrawer(null));
   if (dbReady()) {
-    const out = $("#logoutBtn");
-    out.hidden = false;
-    out.addEventListener("click", async () => { await OWDB.signOut(); location.reload(); });
+    const user = await OWDB.sessionUser();
+    const email = (user && user.email) || "";
+    $("#adminWho").textContent = email;
+    $("#adminAvatar").textContent = (email.charAt(0) || "A").toUpperCase();
+    $("#accountDrop").hidden = false;
+    $("#logoutBtn").addEventListener("click", async () => { await OWDB.signOut(); location.reload(); });
   }
+  $("#quickSearch").addEventListener("input", renderQuickSearch);
+  $("#quickResults").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-open]");
+    if (b) openDrawer(b.dataset.open);
+  });
   $("#search").addEventListener("input", renderTable);
   ["#filterCohort", "#filterStatus", "#filterReadiness"].forEach((s) => $(s).addEventListener("change", renderTable));
   $("#importAppsBtn").addEventListener("click", importApplications);
@@ -525,6 +612,7 @@ async function boot() {
 
 // ---------- Previews: other pages shown inside the dashboard ----------
 const PREVIEWS = {
+  content: { url: "/content?embed=1", title: "Course content", hint: "Add each week's class link, video, resources and assignment link. The Learning Hub updates as soon as you save.", bare: true },
   hub: { url: "/hub", title: "Learning Hub", hint: "This is what participants see. Anyone with its address can open it, but the admin needs your login." },
   ops: { url: "/ops", title: "Operations", hint: "Your operating guide for running the academy. Anyone with its address can open it." },
   site: { url: "/", title: "Main website", hint: "Your public website. Its forms are live, so sending one creates a real application." },
@@ -547,6 +635,7 @@ function openPreview(key) {
   frame.addEventListener("load", () => { note.remove(); keepInside(frame); });
   $("#previewStage").replaceChildren(note, frame);
   $("#previewHint").textContent = PREVIEWS[key].hint;
+  $(".seg").hidden = !!PREVIEWS[key].bare; // a page you work in has no phone preview
   fitPreview();
 }
 function closePreview() {
@@ -565,8 +654,8 @@ function keepInside(frame) {
     if (url.origin !== location.origin) { a.target = "_blank"; a.rel = "noopener"; return; }
     const path = url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/");
     if (path === "/admin") { e.preventDefault(); location.hash = url.hash.slice(1) || "home"; return; }
-    if (path === "/content") { e.preventDefault(); location.href = "/content"; return; }
-    const key = path === "/hub" ? "hub" : path === "/ops" ? "ops" : "site";
+    if (path === "/content") { e.preventDefault(); location.hash = "content"; return; }
+    const key = path === "/hub" || path === "/hub-login" ? "hub" : path === "/ops" ? "ops" : "site";
     if (key !== previewKey) { e.preventDefault(); previewNext = path + url.hash; location.hash = key; }
   });
 }
@@ -575,7 +664,8 @@ function fitPreview() {
   const stage = $("#previewStage");
   const frame = stage.querySelector("iframe");
   if (!frame) return;
-  const phone = previewDevice === "phone" && window.innerWidth > 600;
+  const bare = !!(PREVIEWS[previewKey] || {}).bare;
+  const phone = !bare && previewDevice === "phone" && window.innerWidth > 600;
   stage.classList.toggle("is-phone", phone);
   const room = stage.clientWidth;
   let height = Math.max(420, window.innerHeight - (stage.getBoundingClientRect().top + window.scrollY) - 20);
@@ -585,10 +675,11 @@ function fitPreview() {
     left = (room - width) / 2;
     height = Math.min(height, 844);
   } else {
-    width = window.innerWidth > 860 ? Math.max(room, 1180) : room;
+    width = !bare && window.innerWidth > 860 ? Math.max(room, 1180) : room;
     scale = room / width;
   }
   stage.style.height = height + "px";
+  stage.classList.toggle("is-bare", bare);
   Object.assign(frame.style, {
     width: width + "px", height: (height - 2) / scale + "px", left: left + "px",
     transform: scale < 1 ? `scale(${scale})` : "",
@@ -624,14 +715,23 @@ OWApp.router({
   if (dbReady()) {
     const emailWrap = $("#adminEmailWrap");
     if (emailWrap) emailWrap.hidden = false;
-    if (await OWDB.currentUser()) { boot(); return; }
-    g.hidden = false; document.body.style.overflow = "hidden";
+    const refuse = (message) => {
+      g.hidden = false; document.body.style.overflow = "hidden";
+      $("#adminGateErr").textContent = message; $("#adminGateErr").hidden = false;
+    };
+    $("#adminGateInput").placeholder = "Password";
     $("#adminGateForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       $("#adminGateErr").hidden = true;
-      try { await OWDB.signIn($("#adminEmail").value.trim(), $("#adminGateInput").value); openUp(); boot(); }
-      catch (err) { $("#adminGateErr").textContent = "Login failed, check your email and password."; $("#adminGateErr").hidden = false; }
+      try { await OWDB.signIn($("#adminEmail").value.trim(), $("#adminGateInput").value); }
+      catch (err) { refuse("Login failed, check your email and password."); return; }
+      const problem = await OWDB.adminProblem();
+      if (problem) { refuse(problem); return; }
+      openUp(); boot();
     });
+    if (!(await OWDB.currentUser())) { g.hidden = false; document.body.style.overflow = "hidden"; return; }
+    const problem = await OWDB.adminProblem();
+    if (problem) refuse(problem); else boot();
     return;
   }
 

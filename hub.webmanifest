@@ -4,7 +4,7 @@
   "short_name": "OW Hub",
   "description": "Your course, live classes and lesson materials.",
   "start_url": "/hub",
-  "scope": "/",
+  "scope": "/hub",
   "display": "standalone",
   "background_color": "#F6F1E7",
   "theme_color": "#0B1E3B",

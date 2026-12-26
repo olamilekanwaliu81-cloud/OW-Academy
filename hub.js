@@ -7,9 +7,6 @@ const HUB = {
   whatsappCommunity: "",
   // Instructor WhatsApp number, international format, digits only, e.g. "2348012345678"
   instructorWhatsApp: "",
-  // Optional soft access code. If set (e.g. "OW2026"), learners must enter it to view the hub.
-  // NOTE: this is a light gate for convenience, NOT real security. Real auth comes with the LMS.
-  accessCode: "",
   // Default meeting link if a week doesn't have its own (e.g. a recurring Zoom room). Optional.
   defaultMeetingUrl: "",
 };
@@ -42,34 +39,36 @@ const instructorUrl = () => HUB.instructorWhatsApp
   ? `https://wa.me/${HUB.instructorWhatsApp}?text=${encodeURIComponent("Hi, I'm a learner in the OW Academy and I need help with ")}`
   : "";
 function wireLinks() {
-  ["#sideCommunity", "#topCommunity"].forEach((s) => setLink($(s), HUB.whatsappCommunity));
-  setLink($("#helpInstructor"), instructorUrl());
-  $(".side__help").hidden = !instructorUrl();
+  setLink($("#sideCommunity"), HUB.whatsappCommunity);
+  // Without an instructor number, "Ask for help" writes to the Academy by email.
+  if (instructorUrl()) $("#helpInstructor").href = instructorUrl();
 }
 
-// ---- Progress (ticked by the learner, kept on this device) ----
+// Who is signed in, set by boot(). access: "open", "waiting", "closed" or "none".
+let ME = { user: null, admin: false, access: "open" };
+
+// ---- Progress (ticked by the learner, kept on this device for each account) ----
 const DONE_KEY = "ow_hub_done";
-function readDone() {
-  try { return new Set(JSON.parse(localStorage.getItem(DONE_KEY) || "[]")); } catch (e) { return new Set(); }
-}
-function writeDone(set) {
-  try { localStorage.setItem(DONE_KEY, JSON.stringify([...set])); } catch (e) { console.warn("Progress could not be saved", e); }
-}
+const owned = (key) => (ME.user ? `${key}:${ME.user.id}` : key);
+function writeDone(set) { writeStore(DONE_KEY, [...set]); }
 
 // ---- A week can be ticked only after its live class or its recording ----
 // Kept on this device, like the ticks: there are no student accounts to check against.
 const SEEN_KEY = "ow_hub_seen";       // { week: "live" or "recording" }
 const WATCH_KEY = "ow_hub_watched";   // { week: seconds of the recording actually played }
 const WATCH_SHARE = 0.8;              // how much of a recording counts as watched
-function readStore(key) {
-  try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; }
+function readStore(key, empty = {}) {
+  try { return JSON.parse(localStorage.getItem(owned(key))) || empty; } catch (e) { return empty; }
 }
 function writeStore(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { console.warn("Progress could not be saved", e); }
+  try { localStorage.setItem(owned(key), JSON.stringify(value)); } catch (e) { console.warn("Progress could not be saved", e); }
 }
-const seen = readStore(SEEN_KEY);
-const watched = readStore(WATCH_KEY);
-let done = new Set([...readDone()].filter((n) => seen[n])); // older ticks without either do not count
+let seen = {}, watched = {}, done = new Set();
+function loadProgress() {
+  seen = readStore(SEEN_KEY);
+  watched = readStore(WATCH_KEY);
+  done = new Set(readStore(DONE_KEY, []).filter((n) => seen[n])); // a tick needs a class or a recording behind it
+}
 const currentWeek = () => WEEKS.find((w) => !done.has(w.week)) || null;
 
 const when = (w) => [w.day, w.time].filter(Boolean).join(", ") || "Time to be announced";
@@ -143,41 +142,102 @@ function embedUrl(url) {
   return "";
 }
 
+// The questions from the public website, so learners need not leave the lesson.
+const FAQ = [
+  ["Is the program really free?", "Yes, completely. Nobody will ever ask you for money to get started: no tuition and no hidden fees."],
+  ["How long does the program take?", "It depends on how fast you learn and how much you put in. The goal is getting you to real paid client work."],
+  ["What do I need to join?", "A smartphone or laptop, an internet connection, and commitment. No degree or prior experience."],
+  ["How and when do I start earning?", "Once your work is client-ready, we help you take on real paying projects and build an income from your skill."],
+  ["Do I get a certificate?", "Yes, a certificate of completion. Your strongest credential is the portfolio of real work you build along the way."],
+  ["Can I join from anywhere?", "Classes are in person in Bariga, Lagos and Starlight, Ogbomosho. If you're in neither city, start with the live online option."],
+];
+
+const resourceLink = (w) => w.resourcesUrl ? external(w.resourcesUrl, "Open resources", "btn--ghost-dark") : '<span class="tag">Resources coming soon</span>';
+const submitLink = (w) => w.submitUrl ? external(w.submitUrl, "Submit assignment", "btn--ghost-dark") : '<span class="tag">Submission link coming soon</span>';
+
+function renderResources() {
+  $("#resourceRows").innerHTML = WEEKS.map((w) => `
+    <div class="row row--wrap">
+      <span class="row__no">${w.week}</span>
+      <span class="row__body"><span class="row__title">${esc(w.module)}</span><span class="row__sub">${esc(w.assignment)}</span></span>
+      <span class="row__actions">${resourceLink(w)}${submitLink(w)}</span>
+    </div>`).join("");
+}
+
+// Course content panel: every week, with the steps of the one that is open.
+function renderContent() {
+  if (!shownWeek) return;
+  $("#contentSummary").textContent = `${WEEKS.length} weeks, ${done.size} done`;
+  const step = (isDone, title, note) => `<li class="${isDone ? "is-done" : ""}"><b>${title}</b><small>${esc(note)}</small></li>`;
+  $("#contentRows").innerHTML = WEEKS.map((w) => {
+    const open = w.week === shownWeek;
+    return `
+    <div class="module ${open ? "is-open" : ""} ${done.has(w.week) ? "is-done" : ""}">
+      <a class="module__head" href="#week-${w.week}" ${open ? 'aria-current="true"' : ""}>
+        <span class="module__name">Week ${w.week}</span>
+        <span class="module__state" aria-label="${done.has(w.week) ? "Done" : ""}"></span>
+        <span class="module__title">${esc(w.module)}</span>
+      </a>
+      ${open ? `<ul class="steps">
+        ${step(seen[w.week] === "live", "Join the live class", when(w))}
+        ${step(seen[w.week] === "recording", "Watch the recording", w.recordingUrl ? "Ready to watch" : "Comes after the class")}
+        ${step(done.has(w.week), "Finish the week", w.assignment)}
+      </ul>` : ""}
+    </div>`;
+  }).join("");
+}
+
 let shownWeek = null;
+let lessonTab = "overview";
 function renderLesson(n) {
   const w = WEEKS.find((x) => x.week === n);
   if (!w) return;
   shownWeek = n;
+  lessonTab = "overview";
   const embed = w.recordingUrl ? embedUrl(w.recordingUrl) : "";
   const video = embed
     ? `<iframe src="${esc(embed)}" title="Recording for week ${w.week}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
     : w.recordingUrl
       ? `<div class="video__msg">This recording opens in a new tab.<br>${external(w.recordingUrl, "Watch recording", "btn--gold", `data-watch="${w.week}"`)}</div>`
       : `<div class="video__msg">The recording for week ${w.week} will appear here after the live class.</div>`;
+  const tab = (id, label) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${id === lessonTab}" aria-controls="pane-${id}">${label}</button>`;
   $("#lesson").innerHTML = `
     <div class="video">${video}</div>
-    <div class="panel">
-      <div class="panel__head"><h2>${esc(w.module)}</h2>${stateTag(w)}</div>
-      <p class="soft" style="margin:0 0 14px">Live class: ${esc(when(w))}</p>
-      <p style="margin:0"><strong>Assignment:</strong> ${esc(w.assignment)}</p>
+    <h2>${esc(w.module)}</h2>
+    <div class="lesson__meta"><span>Week ${w.week} of ${WEEKS.length}</span><span>OW Academy</span><span id="lessonState">${stateTag(w) || "Not done yet"}</span></div>
+    <div class="lesson__bar">
+      <div class="tabs" role="tablist" aria-label="About this week">${tab("overview", "Overview")}${tab("resources", "Resources")}${tab("faq", "FAQ")}</div>
       <div class="lesson__actions">
-        ${w.resourcesUrl ? external(w.resourcesUrl, "Open resources", "btn--ghost-dark") : '<span class="tag">Resources coming soon</span>'}
-        ${w.submitUrl ? external(w.submitUrl, "Submit assignment", "btn--ghost-dark") : '<span class="tag">Submission link coming soon</span>'}
         ${meetLink(w) ? external(meetLink(w), "Join class", "btn--ghost-dark", `data-join="${w.week}"`) : ""}
         <button type="button" class="btn btn--gold btn--sm" id="doneBtn">Mark week as done</button>
       </div>
+    </div>
+    <div class="lesson__pane" id="pane-overview" role="tabpanel">
+      <p><strong>Live class:</strong> ${esc(when(w))}</p>
+      <p><strong>Assignment:</strong> ${esc(w.assignment)}</p>
       <p class="soft lesson__hint" id="doneHint" role="status"></p>
+    </div>
+    <div class="lesson__pane" id="pane-resources" role="tabpanel" hidden><div class="lesson__links">${resourceLink(w)}${submitLink(w)}</div></div>
+    <div class="lesson__pane faq-list" id="pane-faq" role="tabpanel" hidden>
+      ${FAQ.map(([q, a]) => `<details name="faq"><summary>${q}</summary><p>${a}</p></details>`).join("")}
     </div>`;
-  $("#contentRows").innerHTML = WEEKS.map((x) => weekRow(x, x.assignment, x.week === n ? "is-current" : "")).join("");
+  document.querySelectorAll("#lesson .tabs button").forEach((b) => b.addEventListener("click", () => {
+    lessonTab = b.dataset.tab;
+    document.querySelectorAll("#lesson .tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    document.querySelectorAll("#lesson .lesson__pane").forEach((p) => (p.hidden = p.id !== `pane-${lessonTab}`));
+  }));
+  renderContent();
   refreshDone();
   const frame = $("#lesson iframe");
   player = null;
   if (frame) watchPlayer(frame, w.week);
+  // Ticking a week redraws everything but the video, so it keeps playing.
   $("#doneBtn").addEventListener("click", () => {
     if (!done.has(w.week) && !seen[w.week]) return;
     done.has(w.week) ? done.delete(w.week) : done.add(w.week);
     writeDone(done);
-    renderHome(); renderBooks(); renderLesson(n);
+    $("#lessonState").innerHTML = stateTag(w) || "Not done yet";
+    renderHome(); renderBooks(); renderContent(); renderNotices(); refreshDone();
   });
 }
 
@@ -201,7 +261,7 @@ function refreshDone() {
       : "To mark this week done, join the live class, or watch the recording once it is up.";
 }
 function markSeen(week, how) {
-  if (!seen[week]) { seen[week] = how; writeStore(SEEN_KEY, seen); }
+  if (!seen[week]) { seen[week] = how; writeStore(SEEN_KEY, seen); renderContent(); }
   refreshDone();
 }
 document.addEventListener("click", (e) => {
@@ -264,12 +324,36 @@ function renderLive() {
     </div>`).join("");
 }
 
+// ---- Top bar: search and notifications ----
+function renderSearch() {
+  const q = $("#searchInput").value.trim().toLowerCase();
+  const hits = WEEKS.filter((w) => !q || `week ${w.week} ${w.module} ${w.assignment}`.toLowerCase().includes(q));
+  $("#searchResults").innerHTML = hits.length
+    ? hits.map((w) => `<a href="#week-${w.week}">${esc(w.module)}<small>Week ${w.week}: ${esc(w.assignment)}</small></a>`).join("")
+    : '<p class="drop__empty">No week matches that.</p>';
+}
+// Only things that are true right now: what is ready for the week you're on.
+function renderNotices() {
+  const items = [];
+  const now = currentWeek();
+  if (ME.access === "open" && now) {
+    if (meetLink(now)) items.push([`#week-${now.week}`, `Week ${now.week} class link is ready`, when(now)]);
+    if (now.recordingUrl) items.push([`#week-${now.week}`, `Week ${now.week} recording is ready`, now.module]);
+  }
+  if (!$("#profileNudge").hidden) items.push(["#profile", "Finish your profile", "Add your city and WhatsApp number"]);
+  $("#notices").innerHTML = items.length
+    ? items.map(([href, title, note]) => `<a href="${href}">${esc(title)}<small>${esc(note)}</small></a>`).join("")
+    : '<p class="drop__empty">Nothing new right now.</p>';
+  $("#bellDot").hidden = !items.length;
+}
+
 // ---- Views ----
 const ALIASES = { schedule: "live", materials: "course" };
 function startRouter() {
   OWApp.router({
     fallback: "home",
     resolve: (hash) => {
+      if (ME.access !== "open" && hash !== "profile" && hash !== "settings") return { view: "home" };
       const m = hash.match(/^week-([1-8])$/);
       if (m) return { view: "week", nav: "course", title: `Week ${m[1]}` };
       return ALIASES[hash] ? { view: ALIASES[hash] } : null;
@@ -282,58 +366,80 @@ function startRouter() {
   });
 }
 
-// ---- Soft access gate ----
-function initGate(onPass) {
-  const code = HUB.accessCode;
-  if (!code) { onPass(); return; }
-  if (sessionStorage.getItem("ow_hub_unlocked") === "1") { onPass(); return; }
-  const gate = $("#gate");
-  gate.hidden = false;
-  document.body.style.overflow = "hidden";
-  $("#gateForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const val = $("#gateInput").value.trim();
-    if (val === code) {
-      sessionStorage.setItem("ow_hub_unlocked", "1");
-      gate.hidden = true;
-      document.body.style.overflow = "";
-      onPass();
-    } else {
-      $("#gateErr").hidden = false;
-    }
-  });
+// ---- Account states other than an approved participant ----
+function renderStatus() {
+  const mail = esc(ME.user.email);
+  const texts = {
+    waiting: ["Your application is being reviewed", "Your classes open here once you're approved, and we'll email you then. You can fill in your profile now.", '<a class="btn btn--gold btn--sm" href="#profile">Open my profile</a>'],
+    closed: ["Your place is closed", "If you think this is a mistake, write to hello@owpublishiing.com.", ""],
+    none: [`We can't find an application for ${mail}`, "Apply with this email address, or log out and sign in with the one you applied with.", '<a class="btn btn--gold btn--sm" href="/register">Apply free</a>'],
+  };
+  const [title, text, action] = texts[ME.access] || texts.none;
+  $("#status").innerHTML = `<h2>${title}</h2><p class="soft">${text}</p>${action}`;
+  $("#status").hidden = false;
+  $("#homeCourse").hidden = true;
+  document.querySelectorAll('.side__nav a[href="#course"], .side__nav a[href="#live"], .side__nav a[href="#resources"]').forEach((a) => (a.hidden = true));
+  $("#searchDrop").hidden = true;
 }
 
 // ---- Boot ----
-async function boot() {
-  // If Supabase is configured, pull live schedule/materials; otherwise use the static defaults above.
-  if (window.OWDB && OWDB.ready) {
-    try {
-      const [s, weeks] = await Promise.all([OWDB.getSettings(), OWDB.getWeeks()]);
-      if (s) {
-        if (s.whatsapp_community) HUB.whatsappCommunity = s.whatsapp_community;
-        if (s.instructor_whatsapp) HUB.instructorWhatsApp = s.instructor_whatsapp;
-        if (s.default_meeting_url) HUB.defaultMeetingUrl = s.default_meeting_url;
-      }
-      if (weeks && weeks.length) weeks.forEach((dw) => {
-        const w = WEEKS.find((x) => x.week === dw.week);
-        if (!w) return;
-        if (dw.module) w.module = dw.module;
-        if (dw.assignment) w.assignment = dw.assignment;
-        w.day = dw.day || ""; w.time = dw.time || "";
-        w.meetUrl = dw.meet_url || ""; w.recordingUrl = dw.recording_url || "";
-        w.resourcesUrl = dw.resources_url || ""; w.submitUrl = dw.submit_url || "";
-      });
-    } catch (e) { console.warn("Hub: could not load from the database", e); $("#loadError").hidden = false; }
-  } else if (window.OW_SUPABASE && window.OW_SUPABASE.url) {
-    $("#loadError").hidden = false; // offline, or the database library did not load
+async function loadCourse() {
+  const [s, weeks] = await Promise.all([OWDB.getSettings(), OWDB.getWeeks()]);
+  if (s) {
+    if (s.whatsapp_community) HUB.whatsappCommunity = s.whatsapp_community;
+    if (s.instructor_whatsapp) HUB.instructorWhatsApp = s.instructor_whatsapp;
+    if (s.default_meeting_url) HUB.defaultMeetingUrl = s.default_meeting_url;
   }
+  if (weeks && weeks.length) weeks.forEach((dw) => {
+    const w = WEEKS.find((x) => x.week === dw.week);
+    if (!w) return;
+    if (dw.module) w.module = dw.module;
+    if (dw.assignment) w.assignment = dw.assignment;
+    w.day = dw.day || ""; w.time = dw.time || "";
+    w.meetUrl = dw.meet_url || ""; w.recordingUrl = dw.recording_url || "";
+    w.resourcesUrl = dw.resources_url || ""; w.submitUrl = dw.submit_url || "";
+  });
+}
+
+// Nothing to show without a connection: say so and stop.
+function cannotLoad() {
+  $("#loading").hidden = true;
+  $("#loadError").hidden = false;
+}
+
+async function boot() {
+  const configured = !!(window.OW_SUPABASE && window.OW_SUPABASE.url);
+  if (configured) {
+    if (!(window.OWDB && OWDB.ready)) { cannotLoad(); return; }
+    const user = await OWDB.sessionUser();
+    if (!user) { location.replace("/hub-login"); return; }
+    ME.user = user;
+    try {
+      ME.admin = await OWDB.isAdmin();
+      ME.access = ME.admin ? "open" : await OWDB.myAccess();
+      if (ME.access === "open") await loadCourse();
+    } catch (e) { console.warn("Hub: could not load from the database", e); cannotLoad(); return; }
+    $("#logoutBtn").hidden = false;
+    $("#logoutBtn").addEventListener("click", async () => { await OWDB.signOut(); location.replace("/hub-login"); });
+    // Signing out in another tab closes this one too.
+    OWDB.client.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") location.replace("/hub-login"); });
+  }
+  loadProgress();
   wireLinks();
   renderHome();
   renderBooks();
   renderLive();
-  const loading = $("#loading");
-  if (loading) loading.hidden = true;
+  renderResources();
+  renderSearch();
+  renderNotices();
+  $("#searchInput").addEventListener("input", renderSearch);
+  if (ME.access !== "open") renderStatus();
+  if (ME.admin && window.self !== window.top) $("#logoutBtn").hidden = true;
+  $("#loading").hidden = true;
   startRouter();
+  if (ME.user) {
+    try { await OWProfile.start(ME); renderNotices(); }
+    catch (e) { console.warn("Profile could not be loaded", e); $("#loadError").hidden = false; }
+  }
 }
-initGate(boot);
+boot();

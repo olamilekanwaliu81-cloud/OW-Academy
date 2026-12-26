@@ -190,7 +190,7 @@ if (toggle) {
     const open = nav.classList.toggle('open');
     toggle.setAttribute('aria-expanded', String(open));
   });
-  nav.querySelectorAll('.nav__links a, .nav__cta').forEach((a) =>
+  nav.querySelectorAll('.nav__links a, .nav__cta, .nav__login').forEach((a) =>
     a.addEventListener('click', () => {
       nav.classList.remove('open');
       toggle.setAttribute('aria-expanded', 'false');

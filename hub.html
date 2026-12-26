@@ -15,22 +15,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=ed3" />
-  <link rel="stylesheet" href="app.css?v=1" />
+  <link rel="stylesheet" href="app.css?v=4" />
 </head>
 <body class="app">
-
-  <!-- ACCESS GATE (shown only if an access code is set in hub.js) -->
-  <div class="gate" id="gate" hidden>
-    <form class="gate__card" id="gateForm">
-      <span class="brand__mark gate__mark">OW</span>
-      <h1>Learning Hub</h1>
-      <p>Enter your cohort access code to continue.</p>
-      <input type="password" id="gateInput" placeholder="Access code" autocomplete="off" />
-      <button type="submit" class="btn btn--gold btn--block">Enter</button>
-      <p class="gate__err" id="gateErr" hidden>That code isn't right. Check with your instructor.</p>
-      <a class="gate__back" href="/">Back to the main site</a>
-    </form>
-  </div>
 
   <aside class="side" id="side">
     <a class="side__brand" href="/">
@@ -39,17 +26,26 @@
     </a>
     <nav class="side__nav" aria-label="Learning Hub">
       <a href="#home" data-icon="home">Dashboard</a>
-      <a href="#course" data-icon="book">My course</a>
-      <a href="#live" data-icon="video">Live classes</a>
+      <a href="#course" data-icon="book">Course</a>
+      <a href="#resources" data-icon="bookmark">Resources</a>
+      <a id="sideCommunity" hidden href="#" target="_blank" rel="noopener" data-icon="chat">Chat</a>
+      <a href="#live" data-icon="calendar">Schedule</a>
+      <a href="#profile" data-icon="user">Profile</a>
+      <a href="#settings" data-icon="settings">Settings</a>
       <hr class="side__sep" />
-      <a id="sideCommunity" hidden href="#" target="_blank" rel="noopener" data-icon="chat">WhatsApp community</a>
       <a href="/" data-icon="globe">Main website</a>
       <button type="button" id="installBtn" data-icon="download" hidden>Install app</button>
     </nav>
-    <div class="side__help" hidden>
+    <div class="side__help">
+      <svg viewBox="0 0 160 100" aria-hidden="true">
+        <ellipse cx="80" cy="90" rx="70" ry="7" fill="#F0E4C9"/>
+        <rect x="30" y="66" width="84" height="12" rx="3" fill="#0E1B33"/><rect x="38" y="54" width="80" height="12" rx="3" fill="#A97F3D"/><rect x="34" y="42" width="76" height="12" rx="3" fill="#DCE6F7"/>
+        <path d="M58 42V20q14-8 22 2 8-10 22-2v22q-14-6-22 2-8-8-22-2z" fill="#fff" stroke="#0E1B33" stroke-width="2.5" stroke-linejoin="round"/><path d="M80 22v22" stroke="#0E1B33" stroke-width="2.5"/>
+        <circle cx="126" cy="26" r="11" fill="#F8E6DF"/><circle cx="34" cy="20" r="6" fill="#F8EDCF"/>
+      </svg>
       <strong>Stuck on something?</strong>
-      Message an instructor and tell them which week you're on.
-      <a id="helpInstructor" class="btn btn--gold btn--sm" href="#" target="_blank" rel="noopener">Ask an instructor</a>
+      Ask us and say which week you're on.
+      <a id="helpInstructor" class="btn btn--gold btn--sm" href="mailto:hello@owpublishiing.com" target="_blank" rel="noopener">Ask for help</a>
     </div>
   </aside>
   <div class="scrim" hidden></div>
@@ -58,8 +54,30 @@
     <header class="topbar">
       <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side" data-icon="menu"></button>
       <h1 id="pageTitle">Dashboard</h1>
+      <details class="drop drop--left" id="searchDrop">
+        <summary class="round" aria-label="Search the course" data-icon="search"></summary>
+        <div class="drop__panel">
+          <input type="search" id="searchInput" placeholder="Search the course…" aria-label="Search the course" />
+          <div id="searchResults"></div>
+        </div>
+      </details>
       <div class="topbar__actions">
-        <a id="topCommunity" hidden href="#" class="btn btn--ghost-dark btn--sm" target="_blank" rel="noopener">Join community</a>
+        <details class="drop" id="bellDrop">
+          <summary class="round" aria-label="Notifications" data-icon="bell"><span class="dot" id="bellDot" hidden></span></summary>
+          <div class="drop__panel" id="notices"></div>
+        </details>
+        <details class="drop" id="accountDrop" hidden>
+          <summary aria-label="Your account">
+            <span class="avatar" id="topAvatar"></span>
+            <span class="who__name" id="topName"></span>
+            <span class="who__caret" aria-hidden="true">▼</span>
+          </summary>
+          <div class="drop__panel">
+            <a href="#profile">My profile</a>
+            <a href="#settings">Settings</a>
+            <button type="button" id="logoutBtn">Log out</button>
+          </div>
+        </details>
       </div>
     </header>
 
@@ -69,7 +87,9 @@
       <p class="soft" id="loading" role="status">Loading your course…</p>
 
       <section data-view="home" data-title="Dashboard" hidden>
-        <div class="split">
+        <div class="panel status" id="status" hidden></div>
+        <p class="notice" id="profileNudge" hidden>Finish your profile so we know how to reach you. <a href="#profile">Open Profile</a></p>
+        <div class="split" id="homeCourse">
           <div class="stack">
             <div class="banner" id="banner"></div>
             <div class="panel">
@@ -93,20 +113,93 @@
         <div class="books" id="books"></div>
       </section>
 
-      <section data-view="week" data-title="Lesson" hidden>
+      <section data-view="week" data-title="My course" hidden>
         <div class="split">
-          <div class="stack" id="lesson"></div>
+          <div class="panel lesson" id="lesson"></div>
           <div class="panel">
             <div class="panel__head"><h2>Course content</h2></div>
-            <div class="rows" id="contentRows"></div>
+            <p class="soft" id="contentSummary" style="margin:-8px 0 16px"></p>
+            <div class="modules" id="contentRows"></div>
           </div>
         </div>
       </section>
 
-      <section data-view="live" data-title="Live classes" hidden>
+      <section data-view="resources" data-title="Resources" hidden>
+        <div class="panel">
+          <p class="soft" style="margin:0 0 6px">Slides, handouts and assignment links for each week.</p>
+          <div class="rows" id="resourceRows"></div>
+        </div>
+      </section>
+
+      <section data-view="live" data-title="Schedule" hidden>
         <div class="panel">
           <p class="soft" style="margin:0 0 6px">One live class each week on Zoom or Google Meet. Join links appear here before each class.</p>
           <div class="rows" id="liveRows"></div>
+        </div>
+      </section>
+
+      <section data-view="profile" data-title="Profile" hidden>
+        <p class="notice" id="adminNote" hidden>You're signed in as admin. This is the profile page participants fill in.</p>
+        <div class="settings">
+
+          <div class="panel">
+            <div class="panel__head"><h2>Profile picture</h2></div>
+            <div class="photo">
+              <span class="avatar avatar--lg" id="photoPreview"></span>
+              <div>
+                <div class="photo__actions">
+                  <button type="button" class="btn btn--gold btn--sm" id="photoPick">Upload picture</button>
+                  <button type="button" class="btn btn--ghost-dark btn--sm" id="photoRemove" hidden>Remove</button>
+                </div>
+                <p class="soft">A clear photo of your face. JPG or PNG.</p>
+                <input type="file" id="photoFile" accept="image/*" hidden />
+              </div>
+            </div>
+            <p class="formmsg" id="photoMsg" role="status" hidden></p>
+          </div>
+
+          <form class="panel" id="detailsForm">
+            <div class="panel__head"><h2>Your details</h2></div>
+            <div class="fields">
+              <label>Full name<input name="fullname" autocomplete="name" maxlength="120" required /></label>
+              <label>Active WhatsApp number<input name="whatsapp" type="tel" autocomplete="tel" maxlength="30" placeholder="+234 000 000 0000" required /></label>
+              <label class="wide">Home address<input name="address" autocomplete="street-address" maxlength="300" /></label>
+              <label>City you live in<input name="city" autocomplete="address-level2" maxlength="80" required /></label>
+              <label>State<input name="state" autocomplete="address-level1" maxlength="80" /></label>
+              <label class="wide">Where you're from (city or town, state)<input name="hometown" maxlength="120" required /></label>
+            </div>
+            <button type="submit" class="btn btn--gold btn--sm">Save details</button>
+            <p class="formmsg" id="detailsMsg" role="status" hidden></p>
+          </form>
+
+        </div>
+      </section>
+
+      <section data-view="settings" data-title="Settings" hidden>
+        <p class="notice" id="adminSettingsNote" hidden>You're signed in as admin. Your email and password are changed in Supabase, not here.</p>
+        <div class="settings">
+
+          <form class="panel" id="emailForm">
+            <div class="panel__head"><h2>Email</h2></div>
+            <p class="soft">You log in with <strong id="currentEmail"></strong></p>
+            <div class="fields">
+              <label class="wide">New email address<input name="newEmail" type="email" autocomplete="email" /></label>
+              <label class="wide" id="emailCodeWrap" hidden>Code we sent to the new address<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" /></label>
+            </div>
+            <button type="submit" class="btn btn--ghost-dark btn--sm" id="emailSubmit">Send code</button>
+            <p class="formmsg" id="emailMsg" role="status" hidden></p>
+          </form>
+
+          <form class="panel" id="passwordForm">
+            <div class="panel__head"><h2>Password</h2></div>
+            <div class="fields">
+              <label class="wide">New password<input name="password" type="password" autocomplete="new-password" minlength="8" /></label>
+              <label class="wide">Type it again<input name="again" type="password" autocomplete="new-password" minlength="8" /></label>
+            </div>
+            <button type="submit" class="btn btn--ghost-dark btn--sm">Save password</button>
+            <p class="formmsg" id="passwordMsg" role="status" hidden></p>
+          </form>
+
         </div>
       </section>
 
@@ -117,7 +210,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="db.js"></script>
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
+  <script src="profile.js"></script>
   <script src="hub.js"></script>
   <script src="pwa.js"></script>
 </body>
