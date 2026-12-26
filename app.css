@@ -303,3 +303,7 @@ body.app.is-embedded::before,.is-embedded .side,.is-embedded .topbar{display:non
   .app .tabs button{padding:12px}
 }
 @media (prefers-reduced-motion:reduce){ .side{transition:none}.book:hover{transform:none} }
+
+/* Participant panel: let the buttons wrap on narrow screens. */
+.app .drawer__actions{flex-wrap:wrap;gap:10px}
+.app .drawer__actions-right{flex-wrap:wrap;justify-content:flex-end;margin-left:auto}

@@ -213,6 +213,48 @@ async function sendApprovalEmail(p) {
     toast("Approved, but the email to " + p.email + " did not send.");
   }
 }
+// ---------- Sending the approval email again ----------
+const APPROVED = ["Enrolled", "Active", "Completed"];
+const canEmail = (p) => !!(dbReady() && OWDB.sendMail && p && (p.email || "").trim() && APPROVED.includes(p.status));
+const approvalMail = (p) => OWDB.sendMail({ kind: "approved", to: p.email.trim(), name: p.fullname, hubUrl: hubUrl() });
+
+async function resendApproval() {
+  const p = DATA.find((x) => x.id === editingId);
+  if (!canEmail(p)) return;
+  const btn = $("#emailBtn");
+  btn.disabled = true;
+  try { await approvalMail(p); toast("Approval email sent to " + p.email); }
+  catch (e) { console.warn("Approval email failed", e); toast("The email to " + p.email + " did not send."); }
+  btn.disabled = false;
+}
+
+async function emailAllApproved() {
+  const seen = new Set();
+  const list = DATA.filter((p) => {
+    const email = (p.email || "").trim().toLowerCase();
+    if (!canEmail(p) || seen.has(email)) return false;
+    seen.add(email);
+    return true;
+  });
+  if (!list.length) { toast("No approved participant has an email address."); return; }
+  const names = list.slice(0, 15).map((p) => `${p.fullname || "Unnamed"} (${p.email})`).join("\n");
+  const more = list.length > 15 ? `\n...and ${list.length - 15} more` : "";
+  if (!confirm(`Send the approval email to ${list.length} approved participant(s)?\n\n${names}${more}`)) return;
+  const btn = $("#emailAllBtn"), label = btn.textContent, failed = [];
+  btn.disabled = true;
+  for (let i = 0; i < list.length; i++) {
+    btn.textContent = `Sending ${i + 1} of ${list.length}...`;
+    try { await approvalMail(list[i]); }
+    catch (e) { console.warn("Approval email failed", e); failed.push(list[i].email); }
+    // The email service limits how fast messages can be sent.
+    if (i < list.length - 1) await new Promise((done) => setTimeout(done, 700));
+  }
+  btn.disabled = false;
+  btn.textContent = label;
+  if (failed.length) alert(`Sent ${list.length - failed.length} of ${list.length}. These did not send:\n${failed.join("\n")}`);
+  else toast(`Approval email sent to ${list.length} participant(s).`);
+}
+
 async function approveApp(a) {
   if (!a) return;
   const rec = normalise({
@@ -427,6 +469,7 @@ function openDrawer(id) {
   setReadiness(p.readiness);
   showProfile(id ? p : null);
   $("#deleteBtn").style.visibility = id ? "visible" : "hidden";
+  $("#emailBtn").hidden = !(id && canEmail(p));
   $("#drawer").hidden = false;
   document.body.style.overflow = "hidden";
   setTimeout(() => f.fullname.focus(), 50);
@@ -602,6 +645,8 @@ async function boot() {
   $("#drawerClose").addEventListener("click", closeDrawer);
   $("#drawerScrim").addEventListener("click", closeDrawer);
   $("#deleteBtn").addEventListener("click", deleteCurrent);
+  $("#emailBtn").addEventListener("click", resendApproval);
+  $("#emailAllBtn").addEventListener("click", emailAllApproved);
   $$("#readinessPick .rp:not(.rp--suggest)").forEach((b) => b.addEventListener("click", () => setReadiness(b.dataset.val)));
   $("#suggestReadiness").addEventListener("click", () => {
     const tmp = { attendance: readToggles("#attendanceRow"), assignments: readToggles("#assignmentsRow") };

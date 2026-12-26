@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=ed3" />
-  <link rel="stylesheet" href="app.css?v=4" />
+  <link rel="stylesheet" href="app.css?v=5" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <link rel="manifest" href="/admin.webmanifest" />
   <meta name="apple-mobile-web-app-title" content="OW Admin" />
@@ -149,6 +149,7 @@
       </select>
     </div>
     <div class="toolbar__actions">
+      <button class="btn btn--gold btn--sm" id="emailAllBtn" title="Send the approval email to everyone already approved">Email all approved</button>
       <button class="btn btn--ghost-dark btn--sm" id="importAppsBtn" title="Pull in applications saved by the registration page">Import applications</button>
       <button class="btn btn--ghost-dark btn--sm" id="importCsvBtn">Import CSV</button>
       <button class="btn btn--ghost-dark btn--sm" id="exportCsvBtn">Export CSV</button>
@@ -262,6 +263,7 @@
         <div class="drawer__actions">
           <button type="button" class="btn btn--danger btn--sm" id="deleteBtn">Delete</button>
           <div class="drawer__actions-right">
+            <button type="button" class="btn btn--ghost-dark btn--sm" id="emailBtn" hidden>Send approval email</button>
             <button type="button" class="btn btn--ghost-dark btn--sm" id="cancelBtn">Cancel</button>
             <button type="submit" class="btn btn--gold btn--sm">Save participant</button>
           </div>
