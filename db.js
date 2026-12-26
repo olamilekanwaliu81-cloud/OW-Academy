@@ -72,11 +72,13 @@
     // ----- Weeks (schedule + materials) -----
     async getWeeks() { const { data, error } = await need().from("academy_weeks").select("*").order("week"); if (error) throw error; return data || []; },
     async saveWeek(w) {
-      const { error } = await need().from("academy_weeks").update({
+      const patch = {
         module: w.module, assignment: w.assignment, day: w.day, time: w.time,
         meet_url: w.meet_url, recording_url: w.recording_url, resources_url: w.resources_url, submit_url: w.submit_url,
         updated_at: new Date().toISOString(),
-      }).eq("week", w.week);
+      };
+      if (w.starts_at !== undefined) patch.starts_at = w.starts_at; // only once the class-date column exists
+      const { error } = await need().from("academy_weeks").update(patch).eq("week", w.week);
       if (error) throw error;
     },
 
