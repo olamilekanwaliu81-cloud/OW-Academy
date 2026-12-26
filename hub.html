@@ -40,10 +40,10 @@
       <a href="#course" data-icon="book">My course</a>
       <a href="#live" data-icon="video">Live classes</a>
       <hr class="side__sep" />
-      <a id="sideCommunity" href="#" target="_blank" rel="noopener" data-icon="chat">WhatsApp community</a>
+      <a id="sideCommunity" hidden href="#" target="_blank" rel="noopener" data-icon="chat">WhatsApp community</a>
       <a href="/" data-icon="globe">Main website</a>
     </nav>
-    <div class="side__help">
+    <div class="side__help" hidden>
       <strong>Stuck on something?</strong>
       Message an instructor and tell them which week you're on.
       <a id="helpInstructor" class="btn btn--gold btn--sm" href="#" target="_blank" rel="noopener">Ask an instructor</a>
@@ -56,14 +56,16 @@
       <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side" data-icon="menu"></button>
       <h1 id="pageTitle">Dashboard</h1>
       <div class="topbar__actions">
-        <a id="topCommunity" href="#" class="btn btn--ghost-dark btn--sm" target="_blank" rel="noopener">Join community</a>
+        <a id="topCommunity" hidden href="#" class="btn btn--ghost-dark btn--sm" target="_blank" rel="noopener">Join community</a>
       </div>
     </header>
 
     <main class="content">
       <p class="notice" id="loadError" hidden>We couldn't load the latest links and times. Check your network and refresh the page.</p>
 
-      <section data-view="home" data-title="Dashboard">
+      <p class="soft" id="loading" role="status">Loading your course…</p>
+
+      <section data-view="home" data-title="Dashboard" hidden>
         <div class="split">
           <div class="stack">
             <div class="banner" id="banner"></div>
