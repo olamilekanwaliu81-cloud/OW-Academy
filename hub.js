@@ -231,6 +231,8 @@ async function boot() {
         w.resourcesUrl = dw.resources_url || ""; w.submitUrl = dw.submit_url || "";
       });
     } catch (e) { console.warn("Hub: could not load from the database", e); $("#loadError").hidden = false; }
+  } else if (window.OW_SUPABASE && window.OW_SUPABASE.url) {
+    $("#loadError").hidden = false; // offline, or the database library did not load
   }
   wireLinks();
   renderHome();

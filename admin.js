@@ -177,6 +177,17 @@ function renderSubmissions() {
   $$(".dismissApp", host).forEach((b) => b.addEventListener("click", () => dismissApp(list[+b.dataset.i])));
 }
 function persistAppsLocal() { if (!dbReady()) { try { localStorage.setItem(APP_KEY, JSON.stringify(APPS)); } catch (e) {} } }
+// Say whether the acceptance email went out, so a failure is never silent.
+async function sendApprovalEmail(p) {
+  if (!(dbReady() && p.email && OWDB.sendMail)) return;
+  try {
+    await OWDB.sendMail({ kind: "approved", to: p.email, name: p.fullname, hubUrl: hubUrl() });
+    toast("Approval email sent to " + p.email);
+  } catch (e) {
+    console.warn("Approval email failed", e);
+    toast("Approved, but the email to " + p.email + " did not send.");
+  }
+}
 async function approveApp(a) {
   if (!a) return;
   const rec = normalise({
@@ -192,11 +203,8 @@ async function approveApp(a) {
   persistAppsLocal();
   render();
   toast(((rec.fullname || "Participant").split(" ")[0]) + " approved & enrolled.");
-  if (dbReady() && rec.email && OWDB.sendMail) {
-    try { await OWDB.sendMail({ kind: "approved", to: rec.email, name: rec.fullname, hubUrl: hubUrl() }); }
-    catch (e) { console.warn("Approval email failed", e); }
-  }
-  openWa(a);
+  await sendApprovalEmail(rec);
+  if (waApproveLink(a)) openWa(a); // no number: leave the email message on screen
 }
 async function dismissApp(a) {
   if (!a) return;
@@ -216,11 +224,8 @@ async function approveParticipant(id) {
   catch (e) { toast("Approve failed: " + e.message); return; }
   render();
   toast(((p.fullname || "Participant").split(" ")[0]) + " enrolled.");
-  if (dbReady() && p.email && OWDB.sendMail) {
-    try { await OWDB.sendMail({ kind: "approved", to: p.email, name: p.fullname, hubUrl: hubUrl() }); }
-    catch (e) { console.warn("Approval email failed", e); }
-  }
-  openWa(p);
+  await sendApprovalEmail(p);
+  if (waApproveLink(p)) openWa(p); // no number: leave the email message on screen
 }
 
 // ---------- Rendering ----------
@@ -476,7 +481,7 @@ function handleFile(file) {
 let toastTimer;
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2600);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), Math.max(2600, msg.length * 80));
 }
 
 // ---------- Boot ----------
@@ -627,6 +632,15 @@ OWApp.router({
       try { await OWDB.signIn($("#adminEmail").value.trim(), $("#adminGateInput").value); openUp(); boot(); }
       catch (err) { $("#adminGateErr").textContent = "Login failed, check your email and password."; $("#adminGateErr").hidden = false; }
     });
+    return;
+  }
+
+  // A database is set up but its library did not load: do not open without a login.
+  if (window.OW_SUPABASE && window.OW_SUPABASE.url) {
+    g.hidden = false; document.body.style.overflow = "hidden";
+    $("#adminGateErr").textContent = "Could not connect. Check your network and reload this page.";
+    $("#adminGateErr").hidden = false;
+    $("#adminGateForm").addEventListener("submit", (e) => { e.preventDefault(); location.reload(); });
     return;
   }
 

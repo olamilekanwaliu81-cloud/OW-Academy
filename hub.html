@@ -8,7 +8,9 @@
   <meta name="theme-color" content="#0B1E3B" />
   <meta name="robots" content="noindex,nofollow" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/hub.webmanifest" />
+  <meta name="apple-mobile-web-app-title" content="OW Hub" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -42,6 +44,7 @@
       <hr class="side__sep" />
       <a id="sideCommunity" hidden href="#" target="_blank" rel="noopener" data-icon="chat">WhatsApp community</a>
       <a href="/" data-icon="globe">Main website</a>
+      <button type="button" id="installBtn" data-icon="download" hidden>Install app</button>
     </nav>
     <div class="side__help" hidden>
       <strong>Stuck on something?</strong>
@@ -116,5 +119,6 @@
   <script src="db.js"></script>
   <script src="app.js?v=1"></script>
   <script src="hub.js"></script>
+  <script src="pwa.js"></script>
 </body>
 </html>

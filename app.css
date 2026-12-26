@@ -179,3 +179,16 @@ a.row:hover .row__title{color:var(--gold-ed)}
   .app .ptable td.rowactions{display:flex;justify-content:flex-start;padding-top:10px}
   .app .ptable td.rowactions .btn+.btn{margin-left:0}
 }
+
+/* Small phones: the lesson column and video stay inside the screen. */
+@media (max-width:860px){
+  .app .split{grid-template-columns:minmax(0,1fr)}
+  .app .video{width:100%;min-width:0;max-width:100%}
+}
+
+/* Narrow phones: keep the title and its button on one screen. */
+@media (max-width:400px){
+  .app .topbar{gap:10px;padding-left:12px;padding-right:12px}
+  .app .topbar h1{font-size:17px}
+  .app .topbar__actions .btn{padding-left:10px;padding-right:10px;font-size:12.5px}
+}

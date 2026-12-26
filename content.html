@@ -12,6 +12,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=ed3" />
   <link rel="stylesheet" href="app.css?v=2" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/admin.webmanifest" />
+  <meta name="apple-mobile-web-app-title" content="OW Admin" />
 </head>
 <body class="app">
 
@@ -29,6 +32,7 @@
       <a href="/admin#hub" data-icon="book">Learning Hub</a>
       <a href="/admin#ops" data-icon="layers">Operations</a>
       <a href="/admin#site" data-icon="globe">Main website</a>
+      <button type="button" id="installBtn" data-icon="download" hidden>Install app</button>
       <button type="button" id="logoutBtn" data-icon="out" hidden>Log out</button>
     </nav>
   </aside>
@@ -97,5 +101,6 @@
   <script src="db.js"></script>
   <script src="app.js?v=1"></script>
   <script src="content.js"></script>
+  <script src="pwa.js"></script>
 </body>
 </html>
