@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=ed3" />
-  <link rel="stylesheet" href="app.css?v=2" />
+  <link rel="stylesheet" href="app.css?v=1" />
 </head>
 <body class="app">
 
@@ -34,7 +34,7 @@
   </div>
 
   <aside class="side" id="side">
-    <a class="side__brand" href="#home">
+    <a class="side__brand" href="/">
       <img src="Logo/OW_Logo_Monogram_Simple.png" alt="" />
       <span>OW Academy<small>Admin</small></span>
     </a>
@@ -44,9 +44,9 @@
       <a href="#participants" data-icon="users">Participants</a>
       <a href="/content" data-icon="edit">Course content</a>
       <hr class="side__sep" />
-      <a href="#hub" data-icon="book">Learning Hub</a>
-      <a href="#ops" data-icon="layers">Operations</a>
-      <a href="#site" data-icon="globe">Main website</a>
+      <a href="/hub" data-icon="book">Learning Hub</a>
+      <a href="/ops" data-icon="layers">Operations</a>
+      <a href="/" data-icon="globe">Main website</a>
       <button type="button" id="logoutBtn" data-icon="out" hidden>Log out</button>
     </nav>
   </aside>
@@ -138,19 +138,6 @@
     <p id="countNote"></p>
   </div>
 
-      </section>
-
-      <!-- Learning Hub, Operations and the public site, shown without leaving the dashboard -->
-      <section data-view="preview" hidden>
-        <div class="preview__bar">
-          <p class="soft" id="previewHint"></p>
-          <div class="seg" role="group" aria-label="Preview size">
-            <button type="button" data-device="computer" aria-pressed="true">Computer</button>
-            <button type="button" data-device="phone" aria-pressed="false">Phone</button>
-          </div>
-          <button type="button" class="btn btn--ghost-dark btn--sm" id="previewReload">Reload</button>
-        </div>
-        <div class="preview__stage" id="previewStage"></div>
       </section>
     </main>
   </div>
